@@ -1,6 +1,6 @@
 {
   "name": "BeliTelur",
-  "description": "Marketplace agribisnis telur segar terpercaya dari peternak lokal seluruh Kabupaten Ngawi.",
+  "description": "Portal pemasaran telur segar langsung dari kandang peternak Desa Pilohayanga dan seluruh wilayah Gorontalo.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

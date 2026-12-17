@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildRealPhotoLogoStyle } from '../data/seedNgawi';
+import { buildRealPhotoLogoStyle } from '../data/seedGorontalo';
 import type { LogoFrameShape, StoreBrandStyle } from '../types';
 
 export function BeliTelurLogo({ size = 44 }: { size?: number }) {

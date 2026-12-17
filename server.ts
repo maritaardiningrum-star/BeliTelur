@@ -8,7 +8,7 @@ import {
   buildRealPhotoLogoStyle,
   EGG_PHOTO_MAP,
   generateSeedData,
-} from './src/data/seedNgawi';
+} from './src/data/seedGorontalo';
 import type {
   ChatMessage,
   EggType,
@@ -26,13 +26,17 @@ import {
   getMinOrderQuantity,
   isQrisExpired,
 } from './src/utils/marketplace';
-import { getStoreCoordinates, validateNgawiAddress } from './src/utils/ngawi';
+import {
+  findExactDistrict,
+  getStoreCoordinates,
+  validateGorontaloAddress,
+} from './src/utils/gorontalo';
 import {
   buildStoreGeocodeKey,
   calculateAccurateRouteKm,
   resolveRealBuyerCoordinates,
   resolveRealStoreCoordinates,
-} from './src/utils/ngawiGeocoder';
+} from './src/utils/gorontaloGeocoder';
 
 interface StoredSeller extends SellerProfile {
   passwordHash: string;
@@ -76,7 +80,70 @@ function loadOrCreateDatabase(): DatabaseSchema {
       const parsed = JSON.parse(raw) as DatabaseSchema;
       if (parsed.stores?.length >= 50 && parsed.products?.length > 0) {
         let upgraded = false;
+        const hasLegacyNonGorontaloSeed = parsed.stores.some(
+          (st) => st.sellerId?.startsWith('seller-seed-') && !findExactDistrict(st.kecamatan)
+        );
+        const hasSeedTrayOrMissingPackInfo = parsed.products.some(
+          (p) =>
+            p.id?.startsWith('prod-') &&
+            p.id.length <= 10 &&
+            ((p.unit as string) === 'tray' ||
+              ((p.unit === 'rak' || p.unit === 'peti') && typeof p.eggsPerUnit !== 'number'))
+        );
+
+        if (hasLegacyNonGorontaloSeed || hasSeedTrayOrMissingPackInfo) {
+          const seed = generateSeedData();
+          const customStores = parsed.stores
+            .filter((st) => !st.sellerId?.startsWith('seller-seed-'))
+            .map((st) => {
+              if (!findExactDistrict(st.kecamatan)) {
+                const nextKec = 'Telaga';
+                const coords = getStoreCoordinates({ id: st.id, name: st.name, kecamatan: nextKec });
+                return {
+                  ...st,
+                  kecamatan: nextKec,
+                  lat: coords.lat,
+                  lng: coords.lng,
+                  geocodedAddressKey: undefined,
+                };
+              }
+              return st;
+            });
+          const customStoreIds = new Set(customStores.map((st) => st.id));
+          const customProducts = parsed.products
+            .filter((p) => customStoreIds.has(p.storeId))
+            .map((p) =>
+              (p.unit as string) === 'tray'
+                ? { ...p, unit: 'rak' as const, eggsPerUnit: p.eggsPerUnit || 30 }
+                : p
+            );
+          const customReviews = (parsed.reviews || []).filter((r) => customStoreIds.has(r.storeId));
+
+          parsed.stores = [...customStores, ...seed.stores];
+          parsed.products = [...customProducts, ...seed.products];
+          parsed.reviews = [...customReviews, ...seed.reviews];
+          upgraded = true;
+        } else {
+          const seedProducts = generateSeedData().products;
+          const seedImgById = new Map(seedProducts.map((sp) => [sp.id, sp.imageUrl]));
+          parsed.products.forEach((p) => {
+            const targetUrl = seedImgById.get(p.id);
+            if (targetUrl && p.imageUrl !== targetUrl) {
+              p.imageUrl = targetUrl;
+              upgraded = true;
+            }
+          });
+        }
+
         parsed.stores.forEach((store, idx) => {
+          if (!findExactDistrict(store.kecamatan)) {
+            store.kecamatan = 'Telaga';
+            const coords = getStoreCoordinates({ id: store.id, name: store.name, kecamatan: 'Telaga' });
+            store.lat = coords.lat;
+            store.lng = coords.lng;
+            store.geocodedAddressKey = undefined;
+            upgraded = true;
+          }
           if (!store.brandStyle?.logoImageUrl) {
             store.brandStyle = buildRealPhotoLogoStyle(store.name, idx);
             upgraded = true;
@@ -255,7 +322,7 @@ async function startServer() {
       return;
     }
 
-    const storeAddrCheck = validateNgawiAddress({
+    const storeAddrCheck = validateGorontaloAddress({
       kecamatan: kecamatan.trim(),
       address: `${streetAddress.trim()}${houseNumber?.trim() ? ` No. ${houseNumber.trim()}` : ''}`,
       requireVillage: false,
@@ -404,7 +471,15 @@ async function startServer() {
           }
         }
         if (entry?.store?.id && !db.stores.some((st) => st.id === entry.store.id)) {
-          db.stores.unshift(entry.store);
+          const syncedStore = { ...entry.store };
+          if (!findExactDistrict(syncedStore.kecamatan)) {
+            syncedStore.kecamatan = 'Telaga';
+            const coords = getStoreCoordinates({ id: syncedStore.id, name: syncedStore.name, kecamatan: 'Telaga' });
+            syncedStore.lat = coords.lat;
+            syncedStore.lng = coords.lng;
+            syncedStore.geocodedAddressKey = undefined;
+          }
+          db.stores.unshift(syncedStore);
           changed = true;
         }
         if (entry?.token && entry?.seller?.id && !sessions.has(entry.token)) {
@@ -496,6 +571,7 @@ async function startServer() {
       streetAddress,
       houseNumber,
       kecamatan,
+      deliveryAreas,
       description,
       paymentSupport,
       qrisImage,
@@ -510,7 +586,7 @@ async function startServer() {
       return;
     }
 
-    const storeAddrCheck = validateNgawiAddress({
+    const storeAddrCheck = validateGorontaloAddress({
       kecamatan: kecamatan.trim(),
       address: `${streetAddress.trim()}${houseNumber?.trim() ? ` No. ${houseNumber.trim()}` : ''}`,
       requireVillage: false,
@@ -527,6 +603,17 @@ async function startServer() {
       houseNumber: houseNumber?.trim() || undefined,
       kecamatan: storeAddrCheck.normalizedKecamatan,
     });
+
+    if (Array.isArray(deliveryAreas)) {
+      const normalizedAreas = Array.from(
+        new Set(
+          deliveryAreas
+            .map((a) => findExactDistrict(String(a))?.name)
+            .filter((v): v is string => Boolean(v))
+        )
+      );
+      store.deliveryAreas = normalizedAreas.length > 0 ? normalizedAreas : undefined;
+    }
 
     store.name = name.trim();
     store.phone = phone.trim();
@@ -551,7 +638,7 @@ async function startServer() {
       res.status(401).json({ error: 'Silakan masuk terlebih dahulu.' });
       return;
     }
-    const { name, eggType, unit, price, stock, minOrderQty, description, imageUrl } = req.body || {};
+    const { name, eggType, unit, price, stock, minOrderQty, eggsPerUnit, description, imageUrl } = req.body || {};
     if (!name?.trim() || !eggType || !unit || Number(price) <= 0 || Number(stock) < 0) {
       res.status(400).json({ error: 'Lengkapi nama produk, jenis telur, satuan, harga, dan stok.' });
       return;
@@ -559,6 +646,10 @@ async function startServer() {
     const typedEgg = eggType as EggType;
     const normalizedMinQty =
       unit === 'butir' ? Math.max(1, Math.floor(Number(minOrderQty) || 1)) : undefined;
+    const normalizedEggsPerUnit =
+      unit === 'rak' || unit === 'peti'
+        ? Math.max(1, Math.floor(Number(eggsPerUnit) || (unit === 'rak' ? 30 : 240)))
+        : undefined;
     const newProduct: Product = {
       id: `prod-${crypto.randomUUID().slice(0, 8)}`,
       storeId: seller.storeId,
@@ -568,6 +659,7 @@ async function startServer() {
       price: Math.round(Number(price)),
       stock: Math.floor(Number(stock)),
       minOrderQty: normalizedMinQty,
+      eggsPerUnit: normalizedEggsPerUnit,
       description: description?.trim() || undefined,
       imageUrl: imageUrl || EGG_PHOTO_MAP[typedEgg] || EGG_PHOTO_MAP['Ayam Ras'],
       createdAt: Date.now(),
@@ -588,7 +680,7 @@ async function startServer() {
       res.status(404).json({ error: 'Produk tidak ditemukan.' });
       return;
     }
-    const { name, eggType, unit, price, stock, minOrderQty, description, imageUrl } = req.body || {};
+    const { name, eggType, unit, price, stock, minOrderQty, eggsPerUnit, description, imageUrl } = req.body || {};
     if (name !== undefined) product.name = String(name).trim();
     if (eggType !== undefined) product.eggType = eggType;
     if (unit !== undefined) product.unit = unit;
@@ -598,8 +690,15 @@ async function startServer() {
       if (minOrderQty !== undefined) {
         product.minOrderQty = Math.max(1, Math.floor(Number(minOrderQty) || 1));
       }
+      product.eggsPerUnit = undefined;
+    } else if (product.unit === 'rak' || product.unit === 'peti') {
+      product.minOrderQty = undefined;
+      if (eggsPerUnit !== undefined) {
+        product.eggsPerUnit = Math.max(1, Math.floor(Number(eggsPerUnit) || (product.unit === 'rak' ? 30 : 240)));
+      }
     } else {
       product.minOrderQty = undefined;
+      product.eggsPerUnit = undefined;
     }
     if (description !== undefined) product.description = String(description).trim() || undefined;
     if (imageUrl) product.imageUrl = imageUrl;
@@ -640,7 +739,7 @@ async function startServer() {
       return;
     }
 
-    const addrCheck = validateNgawiAddress({
+    const addrCheck = validateGorontaloAddress({
       kecamatan: buyerKecamatan || store.kecamatan,
       village: buyerVillage,
       address: buyerAddress || '',
@@ -649,6 +748,17 @@ async function startServer() {
 
     if (!addrCheck.valid) {
       res.json({ valid: false, reason: addrCheck.reason });
+      return;
+    }
+    if (
+      store.deliveryAreas &&
+      store.deliveryAreas.length > 0 &&
+      !store.deliveryAreas.includes(addrCheck.normalizedKecamatan)
+    ) {
+      res.json({
+        valid: false,
+        reason: `${store.name} saat ini hanya menjangkau pengiriman ke kecamatan: ${store.deliveryAreas.join(', ')}.`,
+      });
       return;
     }
 
@@ -714,7 +824,7 @@ async function startServer() {
       return;
     }
     if (!buyerName?.trim() || !buyerPhone?.trim() || !buyerAddress?.trim() || !buyerKecamatan?.trim()) {
-      res.status(400).json({ error: 'Lengkapi nama, nomor telepon, alamat, desa/kelurahan, dan kecamatan Ngawi tujuan.' });
+      res.status(400).json({ error: 'Lengkapi nama, nomor telepon, alamat, desa/kelurahan, dan kecamatan Gorontalo tujuan.' });
       return;
     }
     if (paymentMethod === 'QRIS' && store.paymentSupport === 'COD') {
@@ -726,7 +836,7 @@ async function startServer() {
       return;
     }
 
-    const addrCheck = validateNgawiAddress({
+    const addrCheck = validateGorontaloAddress({
       kecamatan: buyerKecamatan,
       village: buyerVillage,
       address: buyerAddress,
@@ -734,6 +844,16 @@ async function startServer() {
     });
     if (!addrCheck.valid) {
       res.status(400).json({ error: addrCheck.reason });
+      return;
+    }
+    if (
+      store.deliveryAreas &&
+      store.deliveryAreas.length > 0 &&
+      !store.deliveryAreas.includes(addrCheck.normalizedKecamatan)
+    ) {
+      res.status(400).json({
+        error: `${store.name} saat ini hanya menjangkau pengiriman ke kecamatan: ${store.deliveryAreas.join(', ')}.`,
+      });
       return;
     }
 
@@ -935,8 +1055,8 @@ async function startServer() {
 
     const destVillageLabel = order.buyerVillage ? `${order.buyerVillage}, ` : '';
     const statusMsg: Record<string, string> = {
-      Dikemas: `${order.storeName} sedang menyortir & mengemas telur pesanan Anda dengan tray pelindung.`,
-      'Dalam Pengiriman': `Kurir lokal Ngawi sedang dalam perjalanan dari Kec. ${order.storeKecamatan} menuju ${destVillageLabel}Kec. ${order.buyerKecamatan} (Jarak ${order.distanceKm} km · Estimasi ${order.estimatedMinutes} menit).`,
+      Dikemas: `${order.storeName} sedang menyortir & mengemas telur pesanan Anda dengan rak/peti pelindung.`,
+      'Dalam Pengiriman': `Kurir lokal Gorontalo sedang dalam perjalanan dari Kec. ${order.storeKecamatan} menuju ${destVillageLabel}Kec. ${order.buyerKecamatan} (Jarak ${order.distanceKm} km · Estimasi ${order.estimatedMinutes} menit).`,
       'Tiba di Tujuan': `Pesanan telah tiba di alamat tujuan (${order.buyerAddress}, ${destVillageLabel}Kec. ${order.buyerKecamatan}). Terima kasih telah berbelanja di BeliTelur!`,
     };
 
@@ -1010,7 +1130,7 @@ async function startServer() {
       storeId: store.id,
       sender: 'buyer',
       text: text.trim(),
-      buyerName: buyerName?.trim() || 'Pembeli Ngawi',
+      buyerName: buyerName?.trim() || 'Pembeli Gorontalo',
       productName: product?.name,
       timestamp: now,
     };
@@ -1094,7 +1214,7 @@ async function startServer() {
 
   const PORT = 3000;
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`BeliTelur Ngawi server running on http://0.0.0.0:${PORT}`);
+    console.log(`BeliTelur Gorontalo server running on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Lock, Mail, Upload } from 'lucide-react';
 import type { PaymentSupport, SellerProfile, Store } from '../types';
-import { NGAWI_DISTRICT_NAMES, validateNgawiAddress } from '../utils/ngawi';
+import { GORONTALO_DISTRICT_NAMES, validateGorontaloAddress } from '../utils/gorontalo';
 import { getSavedAccounts, getSavedCustomProducts } from '../utils/sellerStorage';
 
 interface SellerAuthViewProps {
@@ -35,7 +35,7 @@ export function SellerAuthView({
   const [altPhone, setAltPhone] = useState('');
   const [streetAddress, setStreetAddress] = useState('');
   const [houseNumber, setHouseNumber] = useState('');
-  const [kecamatan, setKecamatan] = useState('Ngawi');
+  const [kecamatan, setKecamatan] = useState('Telaga');
   const [description, setDescription] = useState('');
   const [paymentSupport, setPaymentSupport] = useState<PaymentSupport>('Keduanya');
   const [qrisImage, setQrisImage] = useState('');
@@ -100,13 +100,13 @@ export function SellerAuthView({
       return;
     }
 
-    const storeAddrCheck = validateNgawiAddress({
+    const storeAddrCheck = validateGorontaloAddress({
       kecamatan,
       address: `${streetAddress.trim()}${houseNumber.trim() ? ` No. ${houseNumber.trim()}` : ''}`,
       requireVillage: false,
     });
     if (!storeAddrCheck.valid) {
-      setError(storeAddrCheck.reason || 'Alamat toko harus berada di wilayah Kabupaten Ngawi.');
+      setError(storeAddrCheck.reason || 'Alamat toko harus berada di wilayah Gorontalo.');
       return;
     }
 
@@ -152,7 +152,7 @@ export function SellerAuthView({
             Masuk Penjual BeliTelur
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-[#6B5846]">
-            Kelola produk telur, pantau stok, dan terima pesanan pelanggan di Ngawi.
+            Kelola produk telur, pantau stok, dan terima pesanan pelanggan di Gorontalo.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -216,7 +216,7 @@ export function SellerAuthView({
           </form>
 
           <div className="mt-6 border-t border-[#EFEAE0] pt-4 text-center text-sm text-[#6B5846]">
-            Belum punya akun penjual di Ngawi?{' '}
+            Belum punya akun penjual di Gorontalo?{' '}
             <button
               type="button"
               onClick={() => {
@@ -237,10 +237,10 @@ export function SellerAuthView({
     <main className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6">
       <div className="rounded-xl border border-[#E6DFCF] bg-white p-6 shadow-xs sm:p-8">
         <h1 className="font-display text-3xl font-bold text-[#261C12]">
-          Daftar sebagai Penjual Telur Ngawi
+          Daftar sebagai Penjual Telur Gorontalo
         </h1>
         <p className="mt-1.5 text-sm text-[#6B5846]">
-          Lengkapi data akun dan profil toko Anda untuk mulai berjualan di marketplace BeliTelur.
+          Lengkapi data akun dan profil kandang/toko Anda di Desa Pilohayanga maupun Gorontalo untuk mulai berjualan di BeliTelur.
         </p>
 
         <form onSubmit={handleRegister} className="mt-8 space-y-8">
@@ -332,7 +332,7 @@ export function SellerAuthView({
                   required
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
-                  placeholder="Contoh: Peternakan Berkah Telur Paron"
+                  placeholder="Contoh: Kandang Ayam Pilohayanga Jaya"
                   className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
                 />
               </div>
@@ -376,7 +376,7 @@ export function SellerAuthView({
                   required
                   value={streetAddress}
                   onChange={(e) => setStreetAddress(e.target.value)}
-                  placeholder="Jl. Raya Paron"
+                  placeholder="Dusun I Desa Pilohayanga / Jl. Trans Sulawesi"
                   className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
                 />
               </div>
@@ -398,7 +398,7 @@ export function SellerAuthView({
 
                 <div>
                   <label htmlFor="reg-kec" className="block text-xs font-semibold text-[#261C12]">
-                    Kecamatan (Ngawi) *
+                    Kecamatan (Gorontalo) *
                   </label>
                   <select
                     id="reg-kec"
@@ -406,7 +406,7 @@ export function SellerAuthView({
                     onChange={(e) => setKecamatan(e.target.value)}
                     className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-2.5 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
                   >
-                    {NGAWI_DISTRICT_NAMES.map((kec) => (
+                    {GORONTALO_DISTRICT_NAMES.map((kec) => (
                       <option key={kec} value={kec}>
                         {kec}
                       </option>

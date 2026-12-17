@@ -9,9 +9,9 @@ import type {
 import {
   calculateHaversineRoadKm,
   getDistrict,
-  getNgawiDestinationCoordinates,
+  getGorontaloDestinationCoordinates,
   getStoreCoordinates,
-} from './ngawi';
+} from './gorontalo';
 
 export const EGG_TYPES = [
   'Ayam Ras',
@@ -23,7 +23,7 @@ export const EGG_TYPES = [
   'Telur Ayam Arab',
 ] as const;
 
-export const EGG_UNITS: EggUnit[] = ['butir', 'kg', 'rak', 'tray', 'peti'];
+export const EGG_UNITS: EggUnit[] = ['butir', 'kg', 'rak', 'peti'];
 
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
@@ -49,7 +49,7 @@ export function calculateDistanceKm(kecamatanA: string, kecamatanB: string): num
     sinLat * sinLat +
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
   const c = 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  // Road winding factor 1.25 for rural Ngawi roads
+  // Road winding factor 1.25 for Gorontalo roads
   return Math.round(R * c * 1.25 * 10) / 10;
 }
 
@@ -58,7 +58,7 @@ export function calculateOrderDistanceKm(
   dest: { kecamatan: string; village?: string; address?: string }
 ): number {
   const from = getStoreCoordinates(store);
-  const to = getNgawiDestinationCoordinates(dest);
+  const to = getGorontaloDestinationCoordinates(dest);
   return calculateHaversineRoadKm(from, to);
 }
 
@@ -71,7 +71,7 @@ export function calculateShippingCost(
   const perKmFee = 1200;
   let weightMultiplier = 1;
   if (unit === 'peti') weightMultiplier = 1.45;
-  else if (unit === 'tray' || unit === 'rak') weightMultiplier = 1.15;
+  else if (unit === 'rak') weightMultiplier = 1.15;
   else if (unit === 'kg' && quantity >= 10) weightMultiplier = 1.2;
 
   const raw = (baseFee + distanceKm * perKmFee) * weightMultiplier;
@@ -121,7 +121,7 @@ export function filterAndSortProducts(
     }
 
     const distanceKm = calculateDistanceKm(
-      filters.userKecamatan || 'Ngawi',
+      filters.userKecamatan || 'Telaga',
       store.kecamatan
     );
     items.push({ product, store, distanceKm });
@@ -198,6 +198,19 @@ export function getMinOrderQuantity(
   return Math.max(1, Math.floor(product.minOrderQty || 1));
 }
 
+export function getEggsPerUnit(
+  product: Pick<Product, 'unit' | 'eggsPerUnit' | 'eggType'>
+): number | null {
+  if (product.unit !== 'rak' && product.unit !== 'peti') return null;
+  if (typeof product.eggsPerUnit === 'number' && product.eggsPerUnit > 0) {
+    return Math.floor(product.eggsPerUnit);
+  }
+  if (product.unit === 'rak') {
+    return product.eggType === 'Telur Puyuh' ? 90 : 30;
+  }
+  return product.eggType === 'Telur Puyuh' ? 450 : 240;
+}
+
 export function getProductRatingStats(
   product: Product,
   store: Store,
@@ -237,15 +250,15 @@ export function getChatbotReply(
 
   if (topic === 'harga') {
     if (product) {
-      return `Harga ${product.name} adalah ${formatRupiah(product.price)} per ${product.unit}. Untuk pembelian partai besar/peti di wilayah Ngawi, silakan pesan langsung atau chat kami di ${store.phone}.`;
+      return `Harga ${product.name} adalah ${formatRupiah(product.price)} per ${product.unit} — harga stabil langsung dari kandang. Untuk pembelian grosir di wilayah Gorontalo, silakan pesan langsung atau chat kami di ${store.phone}.`;
     }
-    return `Harga di ${store.name} langsung dari peternak Ngawi tanpa perantara. Kami mendukung pembayaran ${store.paymentSupport}.`;
+    return `Harga di ${store.name} langsung dari peternak Desa Pilohayanga & Gorontalo tanpa perantara. Kami mendukung pembayaran ${store.paymentSupport}.`;
   }
 
   if (topic === 'pengiriman') {
     const houseSuffix = store.houseNumber ? ` No. ${store.houseNumber}` : '';
-    return `Pengiriman dilakukan oleh kurir lokal Ngawi dari ${store.streetAddress}${houseSuffix}, Kec. ${store.kecamatan}. Rata-rata pengiriman ke seluruh kecamatan Ngawi memakan waktu 15–55 menit.`;
+    return `Pengiriman dilakukan oleh kurir lokal Gorontalo dari ${store.streetAddress}${houseSuffix}, Kec. ${store.kecamatan}. Rata-rata pengiriman ke seluruh wilayah Gorontalo memakan waktu 15–55 menit.`;
   }
 
-  return `Semua telur dari ${store.name} adalah hasil panen harian segar, disortir bersih tanpa retak, dan dikemas aman menggunakan tray/peti pelindung khusus.`;
+  return `Semua telur dari ${store.name} adalah hasil panen harian segar, disortir bersih tanpa retak, dan dikemas aman menggunakan rak/peti pelindung khusus.`;
 }

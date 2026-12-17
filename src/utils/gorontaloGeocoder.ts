@@ -3,10 +3,10 @@ import {
   calculateHaversineRoadKm,
   extractStreetForGeocoding,
   getDistrict,
-  getNgawiDestinationCoordinates,
+  getGorontaloDestinationCoordinates,
   getStoreCoordinates,
   rawHaversineKm,
-} from './ngawi';
+} from './gorontalo';
 
 interface GeoPoint {
   lat: number;
@@ -25,23 +25,23 @@ const routeCache = new Map<
   { distanceKm: number; estimatedMinutes: number; source: 'osrm' | 'haversine' }
 >();
 
-const NGAWI_BOUNDS = {
-  minLat: -7.65,
-  maxLat: -7.22,
-  minLng: 111.05,
-  maxLng: 111.7,
+const GORONTALO_BOUNDS = {
+  minLat: 0.42,
+  maxLat: 0.90,
+  minLng: 122.25,
+  maxLng: 123.16,
 };
 
-function isInsideNgawiBounds(pt: GeoPoint): boolean {
+function isInsideGorontaloBounds(pt: GeoPoint): boolean {
   return (
-    pt.lat >= NGAWI_BOUNDS.minLat &&
-    pt.lat <= NGAWI_BOUNDS.maxLat &&
-    pt.lng >= NGAWI_BOUNDS.minLng &&
-    pt.lng <= NGAWI_BOUNDS.maxLng
+    pt.lat >= GORONTALO_BOUNDS.minLat &&
+    pt.lat <= GORONTALO_BOUNDS.maxLat &&
+    pt.lng >= GORONTALO_BOUNDS.minLng &&
+    pt.lng <= GORONTALO_BOUNDS.maxLng
   );
 }
 
-async function queryNominatimNgawi(
+async function queryNominatimGorontalo(
   query: string,
   anchor: GeoPoint,
   maxDistanceKm: number
@@ -54,9 +54,9 @@ async function queryNominatimNgawi(
   }
 
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&viewbox=${NGAWI_BOUNDS.minLng},${NGAWI_BOUNDS.maxLat},${NGAWI_BOUNDS.maxLng},${NGAWI_BOUNDS.minLat}&bounded=1&q=${encodeURIComponent(cleanQ)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&viewbox=${GORONTALO_BOUNDS.minLng},${GORONTALO_BOUNDS.maxLat},${GORONTALO_BOUNDS.maxLng},${GORONTALO_BOUNDS.minLat}&bounded=1&q=${encodeURIComponent(cleanQ)}`;
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'BeliTelurNgawi/1.0' },
+      headers: { 'User-Agent': 'BeliTelurGorontalo/1.0' },
       signal: AbortSignal.timeout(3500),
     });
     if (!res.ok) {
@@ -79,7 +79,7 @@ async function queryNominatimNgawi(
         lat: Math.round(lat * 100000) / 100000,
         lng: Math.round(lng * 100000) / 100000,
       };
-      if (!isInsideNgawiBounds(pt)) continue;
+      if (!isInsideGorontaloBounds(pt)) continue;
       const dist = rawHaversineKm(anchor, pt);
       if (dist <= maxDistanceKm && dist < bestDist) {
         best = pt;
@@ -123,8 +123,8 @@ export async function resolveRealStoreCoordinates(store: {
   const streetQuery = extractStreetForGeocoding(store.streetAddress || '');
 
   if (streetQuery.length >= 4) {
-    const exactMatch = await queryNominatimNgawi(
-      `${streetQuery}, ${district.name}, Ngawi, Jawa Timur`,
+    const exactMatch = await queryNominatimGorontalo(
+      `${streetQuery}, ${district.name}, Gorontalo, Indonesia`,
       districtCenter,
       14
     );
@@ -132,18 +132,18 @@ export async function resolveRealStoreCoordinates(store: {
       return { ...exactMatch, geocodedAddressKey: key, fromRealGeocode: true };
     }
 
-    const countyMatch = await queryNominatimNgawi(
-      `${streetQuery}, Ngawi, Jawa Timur`,
+    const regencyMatch = await queryNominatimGorontalo(
+      `${streetQuery}, Gorontalo, Indonesia`,
       districtCenter,
       11
     );
-    if (countyMatch) {
-      return { ...countyMatch, geocodedAddressKey: key, fromRealGeocode: true };
+    if (regencyMatch) {
+      return { ...regencyMatch, geocodedAddressKey: key, fromRealGeocode: true };
     }
   }
 
-  const districtMatch = await queryNominatimNgawi(
-    `${district.name}, Ngawi, Jawa Timur`,
+  const districtMatch = await queryNominatimGorontalo(
+    `${district.name}, ${district.regency}, Gorontalo, Indonesia`,
     districtCenter,
     8
   );
@@ -164,17 +164,17 @@ export async function resolveRealBuyerCoordinates(input: {
   const districtCenter = { lat: district.lat, lng: district.lng };
   const villageName = (input.village || '').trim();
 
-  // 1. Anchor to the real Desa/Kelurahan in OSM inside the selected kecamatan
+  // 1. Anchor to the real Desa/Kelurahan in OSM inside the selected Gorontalo kecamatan
   let villageAnchor: GeoPoint | null = null;
   if (villageName) {
     villageAnchor =
-      (await queryNominatimNgawi(
-        `${villageName}, ${district.name}, Ngawi, Jawa Timur`,
+      (await queryNominatimGorontalo(
+        `${villageName}, ${district.name}, Gorontalo, Indonesia`,
         districtCenter,
         14
       )) ||
-      (await queryNominatimNgawi(
-        `${villageName}, Ngawi, Jawa Timur`,
+      (await queryNominatimGorontalo(
+        `${villageName}, Gorontalo, Indonesia`,
         districtCenter,
         12
       ));
@@ -187,39 +187,39 @@ export async function resolveRealBuyerCoordinates(input: {
   const streetQuery = extractStreetForGeocoding(input.address || '');
   if (streetQuery.length >= 4) {
     const streetWithVillage = villageName
-      ? await queryNominatimNgawi(
-          `${streetQuery}, ${villageName}, Ngawi, Jawa Timur`,
+      ? await queryNominatimGorontalo(
+          `${streetQuery}, ${villageName}, Gorontalo, Indonesia`,
           searchAnchor,
           maxStreetRadiusKm
         )
       : null;
     if (streetWithVillage) return streetWithVillage;
 
-    const streetWithKec = await queryNominatimNgawi(
-      `${streetQuery}, ${district.name}, Ngawi, Jawa Timur`,
+    const streetWithKec = await queryNominatimGorontalo(
+      `${streetQuery}, ${district.name}, Gorontalo, Indonesia`,
       searchAnchor,
       maxStreetRadiusKm
     );
     if (streetWithKec) return streetWithKec;
 
-    const streetInNgawi = await queryNominatimNgawi(
-      `${streetQuery}, Ngawi, Jawa Timur`,
+    const streetInGorontalo = await queryNominatimGorontalo(
+      `${streetQuery}, Gorontalo, Indonesia`,
       searchAnchor,
       Math.min(8, maxStreetRadiusKm)
     );
-    if (streetInNgawi) return streetInNgawi;
+    if (streetInGorontalo) return streetInGorontalo;
   }
 
   if (villageAnchor) return villageAnchor;
 
-  const districtSeat = await queryNominatimNgawi(
-    `${district.name}, Ngawi, Jawa Timur`,
+  const districtSeat = await queryNominatimGorontalo(
+    `${district.name}, ${district.regency}, Gorontalo, Indonesia`,
     districtCenter,
     8
   );
   if (districtSeat) return districtSeat;
 
-  return getNgawiDestinationCoordinates(input);
+  return getGorontaloDestinationCoordinates(input);
 }
 
 export async function calculateAccurateRouteKm(

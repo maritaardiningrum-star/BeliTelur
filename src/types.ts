@@ -7,7 +7,7 @@ export type EggType =
   | 'Telur Omega-3'
   | 'Telur Ayam Arab';
 
-export type EggUnit = 'butir' | 'kg' | 'rak' | 'tray' | 'peti';
+export type EggUnit = 'butir' | 'kg' | 'rak' | 'peti';
 
 export type PaymentSupport = 'COD' | 'QRIS' | 'Keduanya';
 
@@ -81,6 +81,7 @@ export interface Store {
   streetAddress: string;
   houseNumber?: string;
   kecamatan: string;
+  deliveryAreas?: string[];
   description?: string;
   paymentSupport: PaymentSupport;
   qrisImage?: string;
@@ -102,6 +103,7 @@ export interface Product {
   price: number;
   stock: number;
   minOrderQty?: number;
+  eggsPerUnit?: number;
   description?: string;
   imageUrl: string;
   createdAt: number;

@@ -9,8 +9,8 @@ import type {
   SortOption,
   Store,
 } from '../types';
-import { EGG_TYPES, EGG_UNITS, calculateDistanceKm, filterAndSortProducts } from '../utils/marketplace';
-import { NGAWI_DISTRICT_NAMES, buildStoreGoogleMapsUrl } from '../utils/ngawi';
+import { EGG_TYPES, EGG_UNITS, calculateDistanceKm, filterAndSortProducts, getEggsPerUnit } from '../utils/marketplace';
+import { GORONTALO_DISTRICT_NAMES, buildStoreGoogleMapsUrl } from '../utils/gorontalo';
 import { StoreBrandEmblem } from './Logo';
 import { ProductCard } from './ProductCard';
 
@@ -41,7 +41,7 @@ export function MarketplaceView({
     kecamatan: 'Semua',
     unit: 'Semua',
     sortBy: 'terbaru',
-    userKecamatan: 'Ngawi',
+    userKecamatan: 'Telaga',
   });
 
   const filteredProducts = useMemo(() => {
@@ -55,11 +55,25 @@ export function MarketplaceView({
   const sortedStores = useMemo(() => {
     const q = filters.searchQuery.trim().toLowerCase();
     return stores
-      .map((store) => ({
-        store,
-        distanceKm: calculateDistanceKm(filters.userKecamatan, store.kecamatan),
-        productCount: products.filter((p) => p.storeId === store.id).length,
-      }))
+      .map((store) => {
+        const storeProds = products.filter((p) => p.storeId === store.id);
+        const packDetails = Array.from(
+          new Set(
+            storeProds
+              .map((p) => {
+                const count = getEggsPerUnit(p);
+                return count ? `1 ${p.unit} (${p.eggType}) = ${count} butir` : null;
+              })
+              .filter((v): v is string => Boolean(v))
+          )
+        );
+        return {
+          store,
+          distanceKm: calculateDistanceKm(filters.userKecamatan, store.kecamatan),
+          productCount: storeProds.length,
+          packDetails,
+        };
+      })
       .filter(({ store }) => {
         if (filters.kecamatan !== 'Semua' && store.kecamatan !== filters.kecamatan) return false;
         if (q) {
@@ -93,7 +107,7 @@ export function MarketplaceView({
       kecamatan: 'Semua',
       unit: 'Semua',
       sortBy: 'terbaru',
-      userKecamatan: 'Ngawi',
+      userKecamatan: 'Telaga',
     });
   };
 
@@ -105,10 +119,10 @@ export function MarketplaceView({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6DFCF] pb-5">
         <div>
           <h1 className="font-display text-3xl font-bold text-[#261C12]">
-            Marketplace Telur Ngawi
+            Marketplace Telur Gorontalo
           </h1>
           <p className="mt-1 text-sm text-[#6B5846]">
-            Temukan telur segar dari {stores.length} toko peternak resmi di 19 kecamatan Kabupaten Ngawi.
+            Temukan stok telur segar real-time dari {stores.length} kandang &amp; toko peternak di Desa Pilohayanga dan seluruh Gorontalo.
           </p>
         </div>
 
@@ -163,7 +177,7 @@ export function MarketplaceView({
                   setVisibleCount(18);
                   setFilters((f) => ({ ...f, searchQuery: e.target.value }));
                 }}
-                placeholder="Contoh: Ayam Kampung, Sumber Rejeki, Paron..."
+                placeholder="Contoh: Ayam Ras, Pilohayanga, Telaga, Limboto..."
                 className="w-full rounded-lg border border-[#DDD5C5] bg-white py-2.5 pl-9 pr-3 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
               />
             </div>
@@ -172,7 +186,7 @@ export function MarketplaceView({
           {/* Nearest Seller District Picker */}
           <div className="md:col-span-4">
             <label htmlFor="mp-user-kec" className="block text-xs font-semibold text-[#6B5846]">
-              Lokasi Anda di Ngawi (untuk Jarak Terdekat)
+              Lokasi Anda di Gorontalo (untuk Jarak Terdekat)
             </label>
             <div className="mt-1 flex gap-2">
               <select
@@ -183,7 +197,7 @@ export function MarketplaceView({
                 }
                 className="w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
               >
-                {NGAWI_DISTRICT_NAMES.map((kec) => (
+                {GORONTALO_DISTRICT_NAMES.map((kec) => (
                   <option key={kec} value={kec}>
                     Kec. {kec}
                   </option>
@@ -251,7 +265,7 @@ export function MarketplaceView({
 
           <div>
             <label htmlFor="mp-kecamatan" className="block text-xs font-semibold text-[#6B5846]">
-              Daerah Penjual (Ngawi)
+              Daerah Penjual (Gorontalo)
             </label>
             <select
               id="mp-kecamatan"
@@ -262,8 +276,8 @@ export function MarketplaceView({
               }}
               className="mt-1 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
             >
-              <option value="Semua">Seluruh Kecamatan Ngawi</option>
-              {NGAWI_DISTRICT_NAMES.map((kec) => (
+              <option value="Semua">Seluruh Wilayah Gorontalo</option>
+              {GORONTALO_DISTRICT_NAMES.map((kec) => (
                 <option key={kec} value={kec}>
                   Kec. {kec}
                 </option>
@@ -373,7 +387,7 @@ export function MarketplaceView({
         </section>
       ) : (
         <section className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {sortedStores.map(({ store, distanceKm, productCount }) => (
+          {sortedStores.map(({ store, distanceKm, productCount, packDetails }) => (
             <article
               key={store.id}
               className="flex flex-col justify-between rounded-xl border border-[#E6DFCF] bg-white p-5 transition-colors duration-150 hover:border-[#D0C5B0]"
@@ -402,6 +416,18 @@ export function MarketplaceView({
                 {store.description && (
                   <p className="mt-3 line-clamp-2 text-sm text-[#6B5846]">
                     {store.description}
+                  </p>
+                )}
+
+                {packDetails.length > 0 && (
+                  <p className="mt-2 text-xs font-medium text-[#4E3620]">
+                    Isi kemasan: {packDetails.join(' · ')}
+                  </p>
+                )}
+
+                {store.deliveryAreas && store.deliveryAreas.length > 0 && (
+                  <p className="mt-1.5 text-xs text-[#6B5846]">
+                    Jangkauan kirim: <strong className="text-[#261C12]">{store.deliveryAreas.join(', ')}</strong>
                   </p>
                 )}
 

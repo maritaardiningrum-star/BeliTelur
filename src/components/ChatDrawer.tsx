@@ -13,7 +13,7 @@ interface ChatDrawerProps {
 const BOT_QUICK_OPTIONS: { topic: BotTopic; label: string; prompt: string }[] = [
   { topic: 'stok', label: 'Cek Stok Tersedia', prompt: 'Apakah stok telur ini masih tersedia hari ini?' },
   { topic: 'harga', label: 'Tanya Harga & Grosir', prompt: 'Berapa harga satuan dan apakah bisa beli grosir/peti?' },
-  { topic: 'pengiriman', label: 'Info Pengiriman Ngawi', prompt: 'Bagaimana pengiriman dan estimasi tiba ke kecamatan saya?' },
+  { topic: 'pengiriman', label: 'Info Pengiriman Gorontalo', prompt: 'Bagaimana pengiriman dan estimasi tiba ke kecamatan saya?' },
   { topic: 'kualitas', label: 'Kualitas & Kemasan', prompt: 'Apakah telur dijamin segar dan aman dari pecah saat dikirim?' },
 ];
 

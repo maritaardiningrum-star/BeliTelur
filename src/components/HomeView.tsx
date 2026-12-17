@@ -7,7 +7,7 @@ import {
   Store as StoreIcon,
   Truck,
 } from 'lucide-react';
-import { HERO_BANNER_IMAGE } from '../data/seedNgawi';
+import { HERO_BANNER_IMAGE } from '../data/seedGorontalo';
 import type { ChatMessage, Product, Review, SellerProfile, Store } from '../types';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 import { ProductCard } from './ProductCard';
@@ -116,13 +116,13 @@ export function HomeView({
       <section className="grid items-stretch gap-8 rounded-xl border border-[#3E2B19] bg-[#3E2B19] p-6 sm:p-10 lg:grid-cols-12">
         <div className="flex flex-col justify-center lg:col-span-6">
           <p className="text-xs font-semibold tracking-wide text-[#E4B86D]">
-            Khusus Wilayah Kabupaten Ngawi · 19 Kecamatan
+            Portal Pemasaran Telur
           </p>
-          <h1 className="mt-3 max-w-xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.65rem] [text-wrap:balance]">
-            Telur segar langsung dari kandang peternak Ngawi.
+          <h1 className="mt-3 max-w-xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.55rem] [text-wrap:balance]">
+            Telur segar langsung dari kandang peternak
           </h1>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#E6DDD0]">
-            BeliTelur menghubungkan peternak dan agen telur terpercaya di seluruh Ngawi langsung ke dapur maupun usaha Anda. Pesan instan tanpa perlu membuat akun.
+            Pantau ketersediaan stok telur secara real-time dengan harga langsung dari kandang—tanpa perlu datang ke kandang, mencari ke warung, atau menunggu balasan telepon dan SMS.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -148,7 +148,7 @@ export function HomeView({
           <div className="h-64 w-full overflow-hidden rounded-lg border border-[#5B422B] sm:h-80 lg:h-full">
             <ResilientImage
               src={HERO_BANNER_IMAGE}
-              alt="Koleksi telur ayam ras, kampung, bebek, dan puyuh segar dari peternak Ngawi"
+              alt="Koleksi telur ayam ras, kampung, bebek, dan puyuh segar dari peternak Desa Pilohayanga Gorontalo"
               className="h-full w-full object-cover"
             />
           </div>
@@ -220,7 +220,7 @@ export function HomeView({
                             ? `Anda (${sellerStore.name})`
                             : isBot
                               ? 'Asisten Otomatis Toko'
-                              : msg.buyerName || 'Pembeli Ngawi'}
+                              : msg.buyerName || 'Pembeli Gorontalo'}
                         </span>
                         {msg.productName && (
                           <span className="rounded bg-[#F3EEE3] px-1.5 py-0.5 text-[10px] font-medium text-[#4E3620]">
@@ -257,15 +257,15 @@ export function HomeView({
         </section>
       )}
 
-      {/* Section 2: Featured Ngawi Catalog */}
+      {/* Section 2: Featured Gorontalo Catalog */}
       <section className="mt-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6DFCF] pb-4">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#261C12]">
-              Pilihan Segar Hari Ini di Ngawi
+              Pilihan Segar Hari Ini
             </h2>
             <p className="mt-1 text-sm text-[#6B5846]">
-              Langsung pesan dari beragam toko peternak dengan satuan eceran hingga peti.
+              Pantau stok telur langsung dari peternak di seluruh Gorontalo dengan satuan eceran hingga peti
             </p>
           </div>
           <button
@@ -301,7 +301,7 @@ export function HomeView({
             {stores.length} Toko Peternak Lokal
           </h3>
           <p className="mt-1.5 text-sm leading-relaxed text-[#6B5846]">
-            Tersebar di 19 kecamatan mulai dari Ngawi Kota, Paron, Geneng, Mantingan, hingga Jogorogo dan Sine.
+            Berbasis Gorontalo serta tersebar di seluruh kecamatan Kabupaten &amp; Kota Gorontalo.
           </p>
         </div>
         <div>
@@ -310,7 +310,7 @@ export function HomeView({
             Lacak Kurir Real-Time
           </h3>
           <p className="mt-1.5 text-sm leading-relaxed text-[#6B5846]">
-            Pantau pergerakan pengiriman di peta Ngawi dengan estimasi waktu tiba akurat dan notifikasi berkala.
+            Pantau pengiriman di peta Gorontalo dengan informasi stok real-time, estimasi tiba akurat, dan harga kandang stabil.
           </p>
         </div>
         <div>

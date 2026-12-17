@@ -2,10 +2,11 @@ import { ExternalLink, MapPin, MessageCircle, Star } from 'lucide-react';
 import type { Product, Review, Store } from '../types';
 import {
   formatRupiah,
+  getEggsPerUnit,
   getMinOrderQuantity,
   getProductRatingStats,
 } from '../utils/marketplace';
-import { buildStoreGoogleMapsUrl } from '../utils/ngawi';
+import { buildStoreGoogleMapsUrl } from '../utils/gorontalo';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 
 interface ProductCardProps {
@@ -30,6 +31,7 @@ export function ProductCard({
   const isOutOfStock = product.stock <= 0;
   const isLowStock = product.stock > 0 && product.stock <= 10;
   const minQty = getMinOrderQuantity(product);
+  const eggsPerUnit = getEggsPerUnit(product);
   const { rating, reviewCount } = getProductRatingStats(product, store, reviews);
   const filledStars = Math.round(rating);
   const mapsUrl = buildStoreGoogleMapsUrl(store);
@@ -73,6 +75,14 @@ export function ProductCard({
             <>
               <span aria-hidden="true">·</span>
               <span className="font-medium text-[#4E3620]">Min. {minQty} butir</span>
+            </>
+          )}
+          {eggsPerUnit && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-medium text-[#4E3620]">
+                Isi {eggsPerUnit} butir/{product.unit}
+              </span>
             </>
           )}
         </div>
@@ -119,7 +129,7 @@ export function ProductCard({
           <span className="text-xs text-[#6B5846]">/ {product.unit}</span>
         </div>
 
-        {/* Store Brand & Ngawi District + Maps Track Link */}
+        {/* Store Brand & Gorontalo District + Maps Track Link */}
         <div className="mt-3 flex items-center gap-2.5 border-t border-[#EFEAE0] pt-3">
           <StoreBrandEmblem
             style={store.brandStyle}

@@ -2,10 +2,11 @@ import { ExternalLink, MapPin, MessageCircle, Phone, Star, X } from 'lucide-reac
 import type { Product, Review, Store } from '../types';
 import {
   formatRupiah,
+  getEggsPerUnit,
   getMinOrderQuantity,
   getProductRatingStats,
 } from '../utils/marketplace';
-import { buildStoreGoogleMapsUrl } from '../utils/ngawi';
+import { buildStoreGoogleMapsUrl } from '../utils/gorontalo';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 
 interface ProductDetailModalProps {
@@ -34,6 +35,7 @@ export function ProductDetailModal({
 
   const { rating, reviewCount } = getProductRatingStats(product, store, reviews);
   const minQty = getMinOrderQuantity(product);
+  const eggsPerUnit = getEggsPerUnit(product);
   const isOutOfStock = product.stock <= 0;
   const filledStars = Math.round(rating);
   const mapsUrl = buildStoreGoogleMapsUrl(store);
@@ -85,7 +87,7 @@ export function ProductDetailModal({
                 <MapPin size={14} className="mt-0.5 shrink-0 text-[#C88A32]" aria-hidden="true" />
                 <span>
                   {store.streetAddress}
-                  {store.houseNumber ? ` No. ${store.houseNumber}` : ''}, Kec. {store.kecamatan}, Kab. Ngawi
+                  {store.houseNumber ? ` No. ${store.houseNumber}` : ''}, Kec. {store.kecamatan}, Gorontalo
                 </span>
               </p>
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#6B5846]">
@@ -95,6 +97,11 @@ export function ProductDetailModal({
               <p className="mt-1.5 text-xs text-[#6B5846]">
                 Metode Pembayaran: <strong className="text-[#261C12]">{store.paymentSupport}</strong>
               </p>
+              {store.deliveryAreas && store.deliveryAreas.length > 0 && (
+                <p className="mt-1.5 text-xs text-[#6B5846]">
+                  Jangkauan Pengiriman: <strong className="text-[#261C12]">{store.deliveryAreas.join(', ')}</strong>
+                </p>
+              )}
 
               <a
                 href={mapsUrl}
@@ -155,11 +162,16 @@ export function ProductDetailModal({
                     Minimal pembelian {minQty} butir
                   </span>
                 )}
+                {eggsPerUnit && (
+                  <span className="rounded-md bg-[#F3EEE3] px-2 py-0.5 text-xs font-semibold text-[#4E3620]">
+                    Isi {eggsPerUnit} butir per {product.unit}
+                  </span>
+                )}
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#6B5846]">
                 {product.description ||
-                  `Telur ${product.eggType} segar dari ${store.name} di Kecamatan ${store.kecamatan}, Ngawi. Disortir bersih dan siap dikirim hari ini.`}
+                  `Telur ${product.eggType} segar dari ${store.name} di Kecamatan ${store.kecamatan}, Gorontalo. Disortir bersih dan siap dikirim hari ini.`}
               </p>
 
               {/* Action Buttons */}

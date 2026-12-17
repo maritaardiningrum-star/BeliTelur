@@ -227,7 +227,7 @@ export default function App() {
       <div className="flex-1">
         {loading ? (
           <div className="mx-auto max-w-6xl px-6 py-20 text-center text-sm text-[#6E5A47]">
-            Memuat katalog peternak telur Kabupaten Ngawi...
+            Memuat katalog peternak telur Desa Pilohayanga &amp; Gorontalo...
           </div>
         ) : (
           <>
@@ -328,7 +328,7 @@ export default function App() {
           <div className="flex items-center gap-3">
             <BeliTelurLogo size={44} />
             <p className="text-xs text-[#6B5846]">
-              Marketplace Agribisnis Telur Segar Wilayah Kabupaten Ngawi
+              Portal Pemasaran Telur
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#6B5846]">

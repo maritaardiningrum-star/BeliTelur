@@ -20,13 +20,14 @@ import {
   estimateDeliveryMinutes,
   formatRemainingTime,
   formatRupiah,
+  getEggsPerUnit,
   getMinOrderQuantity,
 } from '../utils/marketplace';
 import {
-  NGAWI_DISTRICT_NAMES,
+  GORONTALO_DISTRICT_NAMES,
   getVillagesForDistrict,
-  validateNgawiAddress,
-} from '../utils/ngawi';
+  validateGorontaloAddress,
+} from '../utils/gorontalo';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 
 interface CheckoutViewProps {
@@ -47,14 +48,21 @@ export function CheckoutView({
   onGoToTracking,
 }: CheckoutViewProps) {
   const minQty = getMinOrderQuantity(product);
+  const eggsPerUnit = getEggsPerUnit(product);
+  const hasDeliveryRestriction = Boolean(store.deliveryAreas && store.deliveryAreas.length > 0);
+  const defaultKecamatan =
+    hasDeliveryRestriction && !store.deliveryAreas!.includes(store.kecamatan || 'Telaga')
+      ? store.deliveryAreas![0]
+      : store.kecamatan || 'Telaga';
+
   const [quantity, setQuantity] = useState(() =>
     product.stock >= minQty ? minQty : Math.max(1, product.stock)
   );
   const [buyerName, setBuyerName] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
-  const [buyerKecamatan, setBuyerKecamatan] = useState(store.kecamatan || 'Ngawi');
+  const [buyerKecamatan, setBuyerKecamatan] = useState(defaultKecamatan);
   const [buyerVillage, setBuyerVillage] = useState(
-    () => getVillagesForDistrict(store.kecamatan || 'Ngawi')[0]?.name || ''
+    () => getVillagesForDistrict(defaultKecamatan)[0]?.name || ''
   );
   const [buyerAddress, setBuyerAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
@@ -111,7 +119,10 @@ export function CheckoutView({
   }, [activeOrder?.id, activeOrder?.status, onOrderUpdated]);
 
   const districtVillages = getVillagesForDistrict(buyerKecamatan);
-  const addressValidation = validateNgawiAddress({
+  const isOutsideDeliveryArea = Boolean(
+    hasDeliveryRestriction && !store.deliveryAreas!.includes(buyerKecamatan)
+  );
+  const addressValidation = validateGorontaloAddress({
     kecamatan: buyerKecamatan,
     village: buyerVillage,
     address: buyerAddress,
@@ -121,7 +132,7 @@ export function CheckoutView({
   const estimateKey = `${store.id}|${buyerKecamatan}|${buyerVillage}|${buyerAddress.trim().toLowerCase()}|${product.unit}|${quantity}`;
 
   useEffect(() => {
-    if (!addressValidation.valid) {
+    if (!addressValidation.valid || isOutsideDeliveryArea) {
       setRouteEstimate(null);
       setEstimatingRoute(false);
       return;
@@ -169,6 +180,7 @@ export function CheckoutView({
     };
   }, [
     addressValidation.valid,
+    isOutsideDeliveryArea,
     estimateKey,
     store.id,
     buyerKecamatan,
@@ -204,13 +216,19 @@ export function CheckoutView({
       return;
     }
     if (!buyerName.trim() || !buyerPhone.trim() || !buyerAddress.trim()) {
-      setError('Mohon lengkapi nama penerima, nomor telepon, dan alamat lengkap di Ngawi.');
+      setError('Mohon lengkapi nama penerima, nomor telepon, dan alamat lengkap di Gorontalo.');
+      return;
+    }
+    if (isOutsideDeliveryArea) {
+      setError(
+        `Toko ${store.name} hanya melayani pengiriman ke kecamatan: ${store.deliveryAreas!.join(', ')}.`
+      );
       return;
     }
     if (!addressValidation.valid) {
       setError(
         addressValidation.reason ||
-          'Alamat tujuan harus berada di wilayah Kabupaten Ngawi.'
+          'Alamat tujuan harus berada di wilayah Gorontalo.'
       );
       return;
     }
@@ -383,7 +401,7 @@ export function CheckoutView({
                 {activeOrder.buyerKecamatan}
                 {activeOrder.addressVerified && (
                   <span className="mt-0.5 block text-[11px] font-semibold text-[#2D6A4F]">
-                    Wilayah Pengiriman Kab. Ngawi
+                    Wilayah Pengiriman Gorontalo
                   </span>
                 )}
               </span>
@@ -458,7 +476,7 @@ export function CheckoutView({
         Pemesanan Telur Langsung
       </h1>
       <p className="mt-1 text-sm text-[#6B5846]">
-        Tidak perlu login atau membuat akun. Isi jumlah & alamat tujuan di Ngawi untuk memesan.
+        Tidak perlu login atau membuat akun. Isi jumlah & alamat tujuan di Gorontalo untuk memesan.
       </p>
 
       <form onSubmit={handleSubmitOrder} className="mt-6 grid gap-8 lg:grid-cols-12">
@@ -494,6 +512,11 @@ export function CheckoutView({
                     (Stok tersedia: {product.stock} {product.unit})
                   </span>
                 </p>
+                {eggsPerUnit && (
+                  <p className="mt-0.5 text-xs font-semibold text-[#6B5846]">
+                    Isi {eggsPerUnit} butir per {product.unit}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -547,9 +570,16 @@ export function CheckoutView({
 
           {/* Buyer Details */}
           <section className="space-y-4 rounded-xl border border-[#E6DFCF] bg-white p-5">
-            <h2 className="font-display text-lg font-bold text-[#261C12]">
-              Alamat Pengiriman (Wilayah Ngawi)
-            </h2>
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#261C12]">
+                Alamat Pengiriman (Wilayah Gorontalo)
+              </h2>
+              {hasDeliveryRestriction && (
+                <p className="mt-1 text-xs font-medium text-[#6B5846]">
+                  Wilayah jangkauan toko: <span className="font-semibold text-[#4E3620]">{store.deliveryAreas!.join(', ')}</span>
+                </p>
+              )}
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -586,7 +616,7 @@ export function CheckoutView({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="buyer-kec" className="block text-xs font-semibold text-[#261C12]">
-                  Kecamatan Tujuan di Ngawi *
+                  Kecamatan Tujuan di Gorontalo *
                 </label>
                 <select
                   id="buyer-kec"
@@ -600,7 +630,7 @@ export function CheckoutView({
                   }}
                   className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
                 >
-                  {NGAWI_DISTRICT_NAMES.map((kec) => (
+                  {GORONTALO_DISTRICT_NAMES.map((kec) => (
                     <option key={kec} value={kec}>
                       Kecamatan {kec}
                     </option>
@@ -610,7 +640,7 @@ export function CheckoutView({
 
               <div>
                 <label htmlFor="buyer-village" className="block text-xs font-semibold text-[#261C12]">
-                  Desa / Kelurahan Tujuan di Ngawi *
+                  Desa / Kelurahan Tujuan di Gorontalo *
                 </label>
                 <select
                   id="buyer-village"
@@ -643,23 +673,33 @@ export function CheckoutView({
                   setBuyerAddress(e.target.value);
                   if (error) setError('');
                 }}
-                placeholder="Contoh: Jl. Sukowati No. 18 RT 02 RW 01 atau Dusun Krajan RT 03"
+                placeholder="Contoh: Jl. Trans Sulawesi No. 18 Dusun II Desa Pilohayanga atau RT 02 RW 01"
                 className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
               />
 
-              {/* Ngawi Anti-Fake Address & Distance Verification Panel */}
-              {!buyerAddress.trim() ? (
+              {/* Gorontalo Anti-Fake Address & Distance Verification Panel */}
+              {isOutsideDeliveryArea ? (
+                <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-[#F2B8B5] bg-[#FCE8E6] px-3 py-2.5 text-xs text-[#9B3B2B]">
+                  <ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold">Di Luar Jangkauan Pengiriman Toko</p>
+                    <p className="mt-0.5">
+                      {store.name} membatasi pengiriman ke kecamatan: {store.deliveryAreas!.join(', ')}. Silakan pilih kecamatan tujuan yang terjangkau.
+                    </p>
+                  </div>
+                </div>
+              ) : !buyerAddress.trim() ? (
                 <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-[#E6DFCF] bg-[#FAF8F3] px-3 py-2.5 text-xs text-[#6B5846]">
                   <MapPin size={14} className="mt-0.5 shrink-0 text-[#C88A32]" aria-hidden="true" />
                   <span>
-                    Alamat diverifikasi otomatis ke wilayah Kabupaten Ngawi untuk melindungi penjual dan menghitung ongkir sesuai jarak kilometer nyata.
+                    Alamat diverifikasi otomatis ke wilayah Gorontalo untuk melindungi penjual dan menghitung ongkir sesuai jarak kilometer nyata.
                   </span>
                 </div>
               ) : !addressValidation.valid ? (
                 <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-[#F2B8B5] bg-[#FCE8E6] px-3 py-2.5 text-xs text-[#9B3B2B]">
                   <ShieldAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold">Alamat Tidak Valid / Di Luar Ngawi</p>
+                    <p className="font-bold">Alamat Tidak Valid / Di Luar Gorontalo</p>
                     <p className="mt-0.5">{addressValidation.reason}</p>
                   </div>
                 </div>
@@ -671,7 +711,7 @@ export function CheckoutView({
                       <p className="font-bold">
                         {estimatingRoute && !activeEstimate
                           ? `Menghitung rute akurat dari ${store.name}...`
-                          : `Alamat di Wilayah Kab. Ngawi · Jarak Rute ${distanceKm} km`}
+                          : `Alamat di Wilayah Gorontalo · Jarak Rute ${distanceKm} km`}
                       </p>
                       <p className="mt-0.5">
                         {addressValidation.normalizedVillage}, Kec.{' '}
@@ -786,7 +826,7 @@ export function CheckoutView({
 
             <button
               type="submit"
-              disabled={submitting || product.stock <= 0}
+              disabled={submitting || product.stock <= 0 || isOutsideDeliveryArea}
               className="mt-5 w-full rounded-lg bg-[#4E3620] px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918] disabled:bg-[#C8B9A6]"
             >
               {submitting

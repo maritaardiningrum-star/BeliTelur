@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  EGG_UNITS,
   calculateDistanceKm,
   calculateOrderDistanceKm,
   calculateShippingCost,
@@ -9,33 +10,34 @@ import {
   estimateDeliveryMinutes,
   filterAndSortProducts,
   getChatbotReply,
+  getEggsPerUnit,
   getMinOrderQuantity,
   getProductRatingStats,
   isQrisExpired,
 } from './marketplace';
 import {
-  NGAWI_DISTRICT_NAMES,
+  GORONTALO_DISTRICT_NAMES,
   buildStoreGoogleMapsUrl,
   extractStreetForGeocoding,
   getVillagesForDistrict,
-  validateNgawiAddress,
-} from './ngawi';
-import { buildStoreGeocodeKey } from './ngawiGeocoder';
-import { generateSeedData } from '../data/seedNgawi';
+  validateGorontaloAddress,
+} from './gorontalo';
+import { buildStoreGeocodeKey } from './gorontaloGeocoder';
+import { generateSeedData } from '../data/seedGorontalo';
 import type { Order, Product, Review, Store } from '../types';
 
 const mockStores: Store[] = [
   {
     id: 's1',
     sellerId: 'u1',
-    name: 'Sumber Telur Ngawi',
+    name: 'Kandang Telur Pilohayanga',
     phone: '081234567890',
-    streetAddress: 'Jl. Ahmad Yani',
+    streetAddress: 'Dusun I Desa Pilohayanga',
     houseNumber: '12',
-    kecamatan: 'Ngawi',
+    kecamatan: 'Telaga',
     paymentSupport: 'Keduanya',
     brandStyle: {
-      monogram: 'ST',
+      monogram: 'KP',
       emblem: 'egg',
       bgColor: '#F7E396',
       fgColor: '#2D2218',
@@ -48,11 +50,11 @@ const mockStores: Store[] = [
   {
     id: 's2',
     sellerId: 'u2',
-    name: 'Puyuh Berkah Mantingan',
+    name: 'Puyuh Berkah Boliyohuto',
     phone: '081234567891',
-    streetAddress: 'Jl. Raya Mantingan',
+    streetAddress: 'Jl. Trans Sulawesi Sidomulyo',
     houseNumber: '88',
-    kecamatan: 'Mantingan',
+    kecamatan: 'Boliyohuto',
     paymentSupport: 'COD',
     brandStyle: {
       monogram: 'PB',
@@ -93,24 +95,25 @@ const mockProducts: Product[] = [
   {
     id: 'p3',
     storeId: 's2',
-    name: 'Telur Puyuh Segar 1 Tray',
+    name: 'Telur Puyuh Segar 1 Rak',
     eggType: 'Telur Puyuh',
-    unit: 'tray',
+    unit: 'rak',
     price: 38000,
     stock: 0,
+    eggsPerUnit: 90,
     imageUrl: '/img3.jpg',
     createdAt: 2000,
   },
 ];
 
-test('distance calculation is symmetric and positive across Ngawi districts', () => {
-  const same = calculateDistanceKm('Ngawi', 'Ngawi');
+test('distance calculation is symmetric and positive across Gorontalo districts', () => {
+  const same = calculateDistanceKm('Telaga', 'Telaga');
   assert.equal(same, 1.8);
 
-  const d1 = calculateDistanceKm('Ngawi', 'Mantingan');
-  const d2 = calculateDistanceKm('Mantingan', 'Ngawi');
+  const d1 = calculateDistanceKm('Telaga', 'Boliyohuto');
+  const d2 = calculateDistanceKm('Boliyohuto', 'Telaga');
   assert.equal(d1, d2);
-  assert.ok(d1 > 20, 'Ngawi to Mantingan should be over 20 km');
+  assert.ok(d1 > 30, 'Telaga to Boliyohuto should be over 30 km');
 });
 
 test('shipping cost and ETA scale cleanly with distance and unit', () => {
@@ -127,18 +130,18 @@ test('filterAndSortProducts filters by eggType, kecamatan, unit and sorts by nea
     kecamatan: 'Semua',
     unit: 'Semua',
     sortBy: 'terdekat',
-    userKecamatan: 'Mantingan',
+    userKecamatan: 'Boliyohuto',
   });
   assert.equal(nearest.length, 3);
-  assert.equal(nearest[0].store.kecamatan, 'Mantingan');
+  assert.equal(nearest[0].store.kecamatan, 'Boliyohuto');
 
   const filtered = filterAndSortProducts(mockProducts, mockStores, {
     searchQuery: 'kampung',
     eggType: 'Ayam Kampung',
-    kecamatan: 'Ngawi',
+    kecamatan: 'Telaga',
     unit: 'butir',
     sortBy: 'termurah',
-    userKecamatan: 'Ngawi',
+    userKecamatan: 'Telaga',
   });
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].product.id, 'p2');
@@ -158,8 +161,8 @@ test('QRIS expiry and order cancellation rules behave properly', () => {
     productId: 'p1',
     storeId: 's1',
     productName: 'Telur Ayam Ras',
-    storeName: 'Sumber Telur',
-    storeKecamatan: 'Ngawi',
+    storeName: 'Kandang Telur Pilohayanga',
+    storeKecamatan: 'Telaga',
     eggType: 'Ayam Ras',
     unit: 'kg',
     unitPrice: 27500,
@@ -171,8 +174,8 @@ test('QRIS expiry and order cancellation rules behave properly', () => {
     estimatedMinutes: 16,
     buyerName: 'Budi',
     buyerPhone: '08123',
-    buyerAddress: 'Jl. Merdeka',
-    buyerKecamatan: 'Ngawi',
+    buyerAddress: 'Jl. Trans Sulawesi Pilohayanga',
+    buyerKecamatan: 'Telaga',
     paymentMethod: 'QRIS',
     status: 'Menunggu Pembayaran',
     qrisExpiresAt: 10000,
@@ -192,11 +195,11 @@ test('QRIS expiry and order cancellation rules behave properly', () => {
 test('chatbot reply includes real product stock and store info and handles optional houseNumber', () => {
   const reply = getChatbotReply('stok', mockStores[0], mockProducts[0]);
   assert.ok(reply.includes('40 kg'));
-  assert.ok(reply.includes('Sumber Telur Ngawi'));
+  assert.ok(reply.includes('Kandang Telur Pilohayanga'));
 
   const noNumberStore: Store = { ...mockStores[0], houseNumber: undefined };
   const shipReply = getChatbotReply('pengiriman', noNumberStore);
-  assert.ok(shipReply.includes('Jl. Ahmad Yani, Kec. Ngawi'));
+  assert.ok(shipReply.includes('Dusun I Desa Pilohayanga, Kec. Telaga'));
   assert.ok(!shipReply.includes('No.'));
 });
 
@@ -261,150 +264,172 @@ test('getProductRatingStats aggregates product reviews accurately', () => {
   assert.equal(fallbackStats.rating, mockStores[0].rating);
 });
 
-test('buildStoreGoogleMapsUrl builds valid Ngawi Google Maps search query and seeded products have reviews & minOrderQty', () => {
+test('buildStoreGoogleMapsUrl builds valid Gorontalo Google Maps search query and seeded products have reviews, minOrderQty, & rak/peti egg counts', () => {
   const url = buildStoreGoogleMapsUrl(mockStores[0]);
-  assert.ok(url.startsWith('https://www.google.com/maps/search/?api=1&query=-7.'));
+  assert.ok(url.startsWith('https://www.google.com/maps/search/?api=1&query=0.'));
+  assert.equal((EGG_UNITS as string[]).includes('tray'), false);
+  assert.deepEqual(EGG_UNITS, ['butir', 'kg', 'rak', 'peti']);
+  assert.equal(getEggsPerUnit(mockProducts[2]), 90);
+  assert.equal(getEggsPerUnit({ unit: 'kg', eggType: 'Ayam Ras' }), null);
 
   const { stores, products, reviews } = generateSeedData();
   assert.ok(stores.every((s) => typeof s.lat === 'number' && typeof s.lng === 'number'));
+  assert.ok(stores.some((s) => s.kecamatan === 'Telaga' && s.streetAddress.includes('Pilohayanga')));
+  assert.equal(products.some((p) => (p.unit as string) === 'tray'), false);
+  const rakOrPetiProducts = products.filter((p) => p.unit === 'rak' || p.unit === 'peti');
+  assert.ok(rakOrPetiProducts.length > 0);
+  assert.ok(
+    rakOrPetiProducts.every(
+      (p) =>
+        typeof p.eggsPerUnit === 'number' &&
+        p.eggsPerUnit > 0 &&
+        p.description?.includes(`${p.eggsPerUnit} butir`)
+    )
+  );
   const butirProducts = products.filter((p) => p.unit === 'butir');
   assert.ok(butirProducts.length > 0);
   assert.ok(butirProducts.every((p) => typeof p.minOrderQty === 'number' && p.minOrderQty >= 1));
   assert.ok(butirProducts.some((p) => (p.minOrderQty || 1) >= 6));
   assert.ok(reviews.length >= products.length);
+
+  const productImages = products.map((p) => p.imageUrl);
+  assert.equal(new Set(productImages).size, products.length);
+  assert.ok(
+    productImages.every((url) => url.startsWith('/src/assets/images/products/') && url.endsWith('.jpg'))
+  );
 });
 
-test('all 19 Ngawi districts have official villages and coordinate-based km reflects village & street geography', () => {
-  assert.equal(NGAWI_DISTRICT_NAMES.length, 19);
-  for (const distName of NGAWI_DISTRICT_NAMES) {
+test('all 28 Gorontalo districts have official villages and coordinate-based km reflects village & street geography', () => {
+  assert.equal(GORONTALO_DISTRICT_NAMES.length, 28);
+  for (const distName of GORONTALO_DISTRICT_NAMES) {
     const villages = getVillagesForDistrict(distName);
     assert.ok(villages.length >= 5, `District ${distName} should have official villages`);
   }
 
   const sameKecCenter = calculateOrderDistanceKm(mockStores[0], {
-    kecamatan: 'Ngawi',
-    village: 'Karangtengah',
-    address: 'Jl. Ahmad Yani No. 12',
+    kecamatan: 'Telaga',
+    village: 'Pilohayanga',
+    address: 'Dusun I Desa Pilohayanga No. 12',
   });
   const sameKecOuterVillage = calculateOrderDistanceKm(mockStores[0], {
-    kecamatan: 'Ngawi',
-    village: 'Watualang',
-    address: 'Dusun Watualang RT 03 RW 01',
+    kecamatan: 'Telaga',
+    village: 'Dulamayo Selatan',
+    address: 'Dusun Dulamayo RT 03 RW 01',
   });
   const crossKec = calculateOrderDistanceKm(mockStores[0], {
-    kecamatan: 'Mantingan',
-    village: 'Sambirejo',
-    address: 'Dusun Krajan RT 02 RW 01 No. 8',
+    kecamatan: 'Boliyohuto',
+    village: 'Sidomulyo',
+    address: 'Jl. Trans Sulawesi RT 02 RW 01 No. 8',
   });
 
   assert.ok(sameKecCenter >= 0.6);
   assert.ok(sameKecOuterVillage > 0.6);
   assert.notEqual(sameKecCenter, sameKecOuterVillage);
-  assert.ok(crossKec > 25, `Ngawi to Mantingan Sambirejo should be > 25 km, got ${crossKec}`);
+  assert.ok(crossKec > 30, `Telaga Pilohayanga to Boliyohuto Sidomulyo should be > 30 km, got ${crossKec}`);
 });
 
-test('validateNgawiAddress blocks outside-Ngawi, fake gibberish, wrong postal codes, and district spoofing', () => {
-  // Rejects outside Ngawi cities
+test('validateGorontaloAddress blocks outside-Gorontalo, fake gibberish, wrong postal codes, and district spoofing', () => {
+  // Rejects outside Gorontalo cities
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
       address: 'Jl. Malioboro No. 10 Yogyakarta',
     }).valid,
     false
   );
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
-      address: 'Jl. Tunjungan No. 5 Surabaya',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
+      address: 'Jl. Boulevard No. 5 Manado',
     }).valid,
     false
   );
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Paron',
-      village: 'Paron',
-      address: 'Jl. Raya Maospati Kab. Magetan',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
+      address: 'Jl. Raya Paron Kab. Ngawi',
     }).valid,
     false
   );
 
-  // Rejects wrong postal codes (must be 632xx)
+  // Rejects wrong postal codes (must be 96xxx)
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
-      address: 'Jl. Merdeka No. 12, Kode Pos 63111',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
+      address: 'Jl. Trans Sulawesi No. 12, Kode Pos 63211',
     }).valid,
     false
   );
 
   // Rejects gibberish / repeated / placeholder strings
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
       address: 'asdfasdf',
     }).valid,
     false
   );
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
       address: 'alamat palsu test 123',
     }).valid,
     false
   );
 
-  // Rejects cross-district spoofing (selecting Ngawi while typing Desa Mantingan)
+  // Rejects cross-district spoofing (selecting Telaga while typing Kecamatan Limboto)
   assert.equal(
-    validateNgawiAddress({
-      kecamatan: 'Ngawi',
-      village: 'Karangtengah',
-      address: 'Desa Mantingan RT 01 RW 02 No. 5',
+    validateGorontaloAddress({
+      kecamatan: 'Telaga',
+      village: 'Pilohayanga',
+      address: 'Kelurahan Limboto RT 01 RW 02 No. 5',
     }).valid,
     false
   );
 
-  // Accepts genuine Ngawi addresses including highway corridors & shared village names
-  const validMantingan = validateNgawiAddress({
-    kecamatan: 'Mantingan',
-    village: 'Sambirejo',
-    address: 'Dusun Krajan RT 02 RW 01 No. 8',
+  // Accepts genuine Gorontalo & Desa Pilohayanga addresses including highway corridors
+  const validPilohayanga = validateGorontaloAddress({
+    kecamatan: 'Telaga',
+    village: 'Pilohayanga',
+    address: 'Dusun II Desa Pilohayanga RT 02 RW 01 No. 8',
   });
-  assert.equal(validMantingan.valid, true);
-  assert.equal(validMantingan.normalizedKecamatan, 'Mantingan');
-  assert.equal(validMantingan.normalizedVillage, 'Sambirejo');
+  assert.equal(validPilohayanga.valid, true);
+  assert.equal(validPilohayanga.normalizedKecamatan, 'Telaga');
+  assert.equal(validPilohayanga.normalizedVillage, 'Pilohayanga');
 
-  const validHighwayCorridor = validateNgawiAddress({
-    kecamatan: 'Kedunggalar',
-    address: 'Jl. Raya Ngawi-Solo Km 4, RT 02 RW 01',
+  const validHighwayCorridor = validateGorontaloAddress({
+    kecamatan: 'Limboto',
+    address: 'Jl. Trans Sulawesi Gorontalo-Limboto Km 4, RT 02 RW 01',
     requireVillage: false,
   });
   assert.equal(validHighwayCorridor.valid, true);
 
-  const validGenengKasreman = validateNgawiAddress({
-    kecamatan: 'Geneng',
-    village: 'Kasreman',
-    address: 'Desa Kasreman RT 04 RW 02',
+  const validKotaTengah = validateGorontaloAddress({
+    kecamatan: 'Kota Tengah',
+    village: 'Dulalowo',
+    address: 'Jl. H.B. Jassin Kel. Dulalowo RT 04 RW 02',
   });
-  assert.equal(validGenengKasreman.valid, true);
+  assert.equal(validKotaTengah.valid, true);
 });
 
-test('street extraction normalizes Jl./RT/RW/No for accurate Ngawi geocoding', () => {
+test('street extraction normalizes Jl./RT/RW/No for accurate Gorontalo geocoding', () => {
   assert.equal(
-    extractStreetForGeocoding('jl. yos sudarso No. 20 RT 02 RW 01'),
-    'Jalan yos sudarso'
+    extractStreetForGeocoding('jl. ahmad yani No. 20 RT 02 RW 01'),
+    'Jalan ahmad yani'
   );
   assert.equal(
-    extractStreetForGeocoding('Jl. Sukowati No. 18, Kel. Karangtengah, Ngawi'),
-    'Jalan Sukowati'
+    extractStreetForGeocoding('Jl. Trans Sulawesi No. 18, Desa Pilohayanga, Gorontalo'),
+    'Jalan Trans Sulawesi'
   );
   assert.equal(
-    buildStoreGeocodeKey('Jl. Yos Sudarso ', ' Ngawi '),
-    'jl. yos sudarso|ngawi'
+    buildStoreGeocodeKey('Jl. Trans Sulawesi ', ' Telaga '),
+    'jl. trans sulawesi|telaga'
   );
 });
 

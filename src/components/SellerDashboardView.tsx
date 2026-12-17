@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, LogOut, Package, PlusCircle, ShieldCheck, Store as StoreIcon, Trash2, Upload } from 'lucide-react';
-import { EGG_PHOTO_MAP } from '../data/seedNgawi';
+import { EGG_PHOTO_MAP } from '../data/seedGorontalo';
 import type {
   EggType,
   EggUnit,
@@ -15,8 +15,9 @@ import {
   EGG_UNITS,
   computeSellerSummary,
   formatRupiah,
+  getEggsPerUnit,
 } from '../utils/marketplace';
-import { NGAWI_DISTRICT_NAMES, validateNgawiAddress } from '../utils/ngawi';
+import { GORONTALO_DISTRICT_NAMES, validateGorontaloAddress } from '../utils/gorontalo';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 
 type SellerTab = 'ringkasan' | 'produk' | 'tambah' | 'profil';
@@ -56,6 +57,7 @@ export function SellerDashboardView({
   const [price, setPrice] = useState('27500');
   const [stock, setStock] = useState('30');
   const [minOrderQty, setMinOrderQty] = useState('10');
+  const [eggsPerUnit, setEggsPerUnit] = useState('30');
   const [prodDesc, setProdDesc] = useState('');
   const [prodImage, setProdImage] = useState('');
   const [savingProduct, setSavingProduct] = useState(false);
@@ -67,16 +69,18 @@ export function SellerDashboardView({
   const [streetAddress, setStreetAddress] = useState(store.streetAddress);
   const [houseNumber, setHouseNumber] = useState(store.houseNumber || '');
   const [kecamatan, setKecamatan] = useState(store.kecamatan);
+  const [deliveryAreas, setDeliveryAreas] = useState<string[]>(store.deliveryAreas || []);
   const [storeDesc, setStoreDesc] = useState(store.description || '');
   const [paymentSupport, setPaymentSupport] = useState<PaymentSupport>(store.paymentSupport);
   const [qrisImage, setQrisImage] = useState(store.qrisImage || '');
   const [savingStore, setSavingStore] = useState(false);
 
-  // Inline quick stock/price/minOrderQty edit
+  // Inline quick stock/price/minOrderQty/eggsPerUnit edit
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [editMinOrderQty, setEditMinOrderQty] = useState('1');
+  const [editEggsPerUnit, setEditEggsPerUnit] = useState('30');
 
   const myProducts = products.filter((p) => p.storeId === store.id);
   const summary = computeSellerSummary(myProducts);
@@ -113,6 +117,10 @@ export function SellerDashboardView({
     try {
       const normalizedMinQty =
         unit === 'butir' ? Math.max(1, Math.floor(Number(minOrderQty) || 1)) : undefined;
+      const normalizedEggsPerUnit =
+        unit === 'rak' || unit === 'peti'
+          ? Math.max(1, Math.floor(Number(eggsPerUnit) || (unit === 'rak' ? 30 : 240)))
+          : undefined;
 
       const res = await fetch('/api/seller/products', {
         method: 'POST',
@@ -127,6 +135,7 @@ export function SellerDashboardView({
           price: Number(price),
           stock: Number(stock),
           minOrderQty: normalizedMinQty,
+          eggsPerUnit: normalizedEggsPerUnit,
           description: prodDesc,
           imageUrl: prodImage || EGG_PHOTO_MAP[eggType],
         }),
@@ -141,6 +150,7 @@ export function SellerDashboardView({
       setProdDesc('');
       setProdImage('');
       setMinOrderQty('10');
+      setEggsPerUnit('30');
       setFeedback('Produk baru berhasil disimpan dan langsung tayang di katalog BeliTelur!');
       setTab('produk');
     } finally {
@@ -162,6 +172,10 @@ export function SellerDashboardView({
         minOrderQty:
           product.unit === 'butir'
             ? Math.max(1, Math.floor(Number(editMinOrderQty) || 1))
+            : undefined,
+        eggsPerUnit:
+          product.unit === 'rak' || product.unit === 'peti'
+            ? Math.max(1, Math.floor(Number(editEggsPerUnit) || (product.unit === 'rak' ? 30 : 240)))
             : undefined,
       }),
     });
@@ -189,13 +203,13 @@ export function SellerDashboardView({
     setError('');
     setFeedback('');
 
-    const storeAddrCheck = validateNgawiAddress({
+    const storeAddrCheck = validateGorontaloAddress({
       kecamatan,
       address: `${streetAddress.trim()}${houseNumber.trim() ? ` No. ${houseNumber.trim()}` : ''}`,
       requireVillage: false,
     });
     if (!storeAddrCheck.valid) {
-      setError(storeAddrCheck.reason || 'Alamat toko harus berada di wilayah Kabupaten Ngawi.');
+      setError(storeAddrCheck.reason || 'Alamat toko harus berada di wilayah Gorontalo.');
       return;
     }
 
@@ -214,6 +228,7 @@ export function SellerDashboardView({
           streetAddress,
           houseNumber,
           kecamatan,
+          deliveryAreas,
           description: storeDesc,
           paymentSupport,
           qrisImage,
@@ -225,10 +240,19 @@ export function SellerDashboardView({
         return;
       }
       onStoreUpdated(data.store);
+      setDeliveryAreas(data.store.deliveryAreas || []);
       setFeedback('Profil toko berhasil diperbarui.');
     } finally {
       setSavingStore(false);
     }
+  };
+
+  const toggleDeliveryArea = (districtName: string) => {
+    setDeliveryAreas((prev) =>
+      prev.includes(districtName)
+        ? prev.filter((d) => d !== districtName)
+        : [...prev, districtName]
+    );
   };
 
   const handleAdvanceOrder = async (orderId: string) => {
@@ -374,7 +398,7 @@ export function SellerDashboardView({
                         {ord.addressVerified && (
                           <span className="inline-flex items-center gap-1 font-semibold text-[#2D6A4F]">
                             <ShieldCheck size={12} aria-hidden="true" />
-                            Alamat Wilayah Kab. Ngawi
+                            Alamat Wilayah Gorontalo
                           </span>
                         )}
                         {typeof ord.buyerLat === 'number' && typeof ord.buyerLng === 'number' && (
@@ -425,7 +449,7 @@ export function SellerDashboardView({
                 Belum Ada Produk di Toko Anda
               </p>
               <p className="mt-1 text-sm text-[#6B5846]">
-                Tambahkan produk telur pertama Anda agar pembeli di Ngawi bisa langsung memesan.
+                Tambahkan produk telur pertama Anda agar pembeli di Gorontalo bisa langsung memesan.
               </p>
               <button
                 type="button"
@@ -493,6 +517,20 @@ export function SellerDashboardView({
                               />
                             </div>
                           )}
+                          {(p.unit === 'rak' || p.unit === 'peti') && (
+                            <div>
+                              <label className="block text-[11px] font-semibold text-[#6B5846]">
+                                Isi Telur per {p.unit === 'rak' ? 'Rak' : 'Peti'} (butir)
+                              </label>
+                              <input
+                                type="number"
+                                min={1}
+                                value={editEggsPerUnit}
+                                onChange={(e) => setEditEggsPerUnit(e.target.value)}
+                                className="mt-0.5 w-full rounded border border-[#DDD5C5] bg-white px-2 py-1 text-xs"
+                              />
+                            </div>
+                          )}
                           <div className="flex gap-2">
                             <button
                               type="button"
@@ -525,6 +563,11 @@ export function SellerDashboardView({
                               Min. beli {p.minOrderQty} butir
                             </p>
                           )}
+                          {(p.unit === 'rak' || p.unit === 'peti') && (
+                            <p className="mt-1 text-xs font-medium text-[#6B5846]">
+                              Isi {getEggsPerUnit(p)} butir per {p.unit}
+                            </p>
+                          )}
                         </>
                       )}
                     </div>
@@ -537,6 +580,7 @@ export function SellerDashboardView({
                           setEditPrice(String(p.price));
                           setEditStock(String(p.stock));
                           setEditMinOrderQty(String(p.minOrderQty || 1));
+                          setEditEggsPerUnit(String(getEggsPerUnit(p) || (p.unit === 'rak' ? 30 : 240)));
                         }}
                         className="flex-1 rounded-lg border border-[#DDD5C5] bg-white py-2 text-xs font-semibold text-[#261C12] transition-colors duration-150 hover:bg-[#FAF8F3]"
                       >
@@ -566,7 +610,7 @@ export function SellerDashboardView({
             Tambah Produk Telur Baru
           </h2>
           <p className="mt-1 text-xs text-[#6B5846]">
-            Produk yang disimpan akan otomatis muncul di daftar Produk Saya dan katalog publik Ngawi.
+            Produk yang disimpan akan otomatis muncul di daftar Produk Saya dan katalog publik Gorontalo.
           </p>
 
           <form onSubmit={handleAddProduct} className="mt-5 space-y-4">
@@ -580,7 +624,7 @@ export function SellerDashboardView({
                 required
                 value={prodName}
                 onChange={(e) => setProdName(e.target.value)}
-                placeholder="Contoh: Telur Ayam Ras Segar 1 Tray"
+                placeholder="Contoh: Telur Ayam Ras Segar 1 Rak"
                 className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
               />
             </div>
@@ -611,7 +655,15 @@ export function SellerDashboardView({
                 <select
                   id="add-unit"
                   value={unit}
-                  onChange={(e) => setUnit(e.target.value as EggUnit)}
+                  onChange={(e) => {
+                    const nextUnit = e.target.value as EggUnit;
+                    setUnit(nextUnit);
+                    if (nextUnit === 'rak') {
+                      setEggsPerUnit(eggType === 'Telur Puyuh' ? '90' : '30');
+                    } else if (nextUnit === 'peti') {
+                      setEggsPerUnit(eggType === 'Telur Puyuh' ? '450' : '240');
+                    }
+                  }}
                   className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
                 >
                   {EGG_UNITS.map((u) => (
@@ -671,6 +723,30 @@ export function SellerDashboardView({
                     value={minOrderQty}
                     onChange={(e) => setMinOrderQty(e.target.value)}
                     placeholder="Contoh: 10"
+                    className="mt-2 w-full max-w-xs rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-sm tabular-nums text-[#261C12]"
+                  />
+                </div>
+              )}
+
+              {(unit === 'rak' || unit === 'peti') && (
+                <div className="sm:col-span-2 rounded-xl border border-[#E6DFCF] bg-[#FAF8F3] p-4">
+                  <label
+                    htmlFor="add-eggs-per-unit"
+                    className="block text-xs font-semibold text-[#261C12]"
+                  >
+                    Isi Telur per {unit === 'rak' ? 'Rak' : 'Peti'} (Butir) *
+                  </label>
+                  <p className="mt-0.5 text-xs text-[#6B5846]">
+                    Cantumkan jumlah telur dalam 1 {unit} (misalnya 30 butir per rak atau 240 butir per peti) agar pembeli mengetahui isi kemasannya dengan jelas.
+                  </p>
+                  <input
+                    id="add-eggs-per-unit"
+                    type="number"
+                    required
+                    min={1}
+                    value={eggsPerUnit}
+                    onChange={(e) => setEggsPerUnit(e.target.value)}
+                    placeholder={unit === 'rak' ? 'Contoh: 30' : 'Contoh: 240'}
                     className="mt-2 w-full max-w-xs rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-sm tabular-nums text-[#261C12]"
                   />
                 </div>
@@ -814,7 +890,7 @@ export function SellerDashboardView({
               </div>
               <div>
                 <label htmlFor="prof-kec" className="block text-xs font-semibold text-[#261C12]">
-                  Kecamatan (Ngawi) *
+                  Kecamatan (Gorontalo) *
                 </label>
                 <select
                   id="prof-kec"
@@ -822,7 +898,7 @@ export function SellerDashboardView({
                   onChange={(e) => setKecamatan(e.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
                 >
-                  {NGAWI_DISTRICT_NAMES.map((kec) => (
+                  {GORONTALO_DISTRICT_NAMES.map((kec) => (
                     <option key={kec} value={kec}>
                       {kec}
                     </option>
@@ -842,6 +918,64 @@ export function SellerDashboardView({
                 onChange={(e) => setStoreDesc(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
               />
+            </div>
+
+            <div className="rounded-xl border border-[#E6DFCF] bg-[#FAF8F3] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="block text-xs font-semibold text-[#261C12]">
+                    Wilayah Jangkauan Pengiriman di Gorontalo (Opsional)
+                  </span>
+                  <p className="mt-0.5 text-xs text-[#6B5846]">
+                    Pilih kecamatan di Gorontalo yang mampu Anda jangkau untuk pengantaran telur. Kosongkan bila melayani seluruh wilayah Gorontalo.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryAreas([...GORONTALO_DISTRICT_NAMES])}
+                    className="rounded-md border border-[#DDD5C5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4E3620] hover:bg-[#F3EEE3]"
+                  >
+                    Pilih Semua
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryAreas([])}
+                    className="rounded-md border border-[#DDD5C5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B5846] hover:bg-[#F3EEE3]"
+                  >
+                    Kosongkan
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {GORONTALO_DISTRICT_NAMES.map((dist) => {
+                  const selected = deliveryAreas.includes(dist);
+                  return (
+                    <label
+                      key={dist}
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors duration-150 ${
+                        selected
+                          ? 'border-[#4E3620] bg-white font-semibold text-[#261C12]'
+                          : 'border-[#E6DFCF] bg-white/70 text-[#6B5846] hover:bg-white'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleDeliveryArea(dist)}
+                        className="h-3.5 w-3.5 accent-[#4E3620]"
+                      />
+                      <span className="truncate">{dist}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[11px] font-medium text-[#6B5846]">
+                {deliveryAreas.length === 0
+                  ? 'Aktif: Melayani pengiriman ke seluruh wilayah Gorontalo (opsional).'
+                  : `Terpilih ${deliveryAreas.length} kecamatan jangkauan: ${deliveryAreas.join(', ')}.`}
+              </p>
             </div>
 
             <div>

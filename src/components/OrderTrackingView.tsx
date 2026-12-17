@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bell, CheckCircle2, Clock, ExternalLink, MapPin, RefreshCw, ShieldCheck, Star, Truck, XCircle } from 'lucide-react';
 import type { Order, Review, Store } from '../types';
 import { canCancelOrder, formatRemainingTime, formatRupiah } from '../utils/marketplace';
-import { NGAWI_DISTRICTS, buildStoreGoogleMapsUrl, getDistrict } from '../utils/ngawi';
+import { GORONTALO_DISTRICTS, buildStoreGoogleMapsUrl, getDistrict } from '../utils/gorontalo';
 
 interface OrderTrackingViewProps {
   orders: Order[];
@@ -177,7 +177,7 @@ export function OrderTrackingView({
             Belum Ada Riwayat Pesanan
           </h1>
           <p className="mt-2 text-sm text-[#6B5846]">
-            Anda belum memiliki pesanan telur di Ngawi. Pilih telur segar dari peternak lokal untuk mulai melacak pengiriman real-time.
+            Anda belum memiliki pesanan telur di Gorontalo. Pilih telur segar dari peternak Desa Pilohayanga & sekitarnya untuk mulai melacak pengiriman real-time.
           </p>
           <button
             type="button"
@@ -192,8 +192,8 @@ export function OrderTrackingView({
   }
 
   // Compute map geometry for activeOrder
-  const origin = activeOrder ? getDistrict(activeOrder.storeKecamatan) : NGAWI_DISTRICTS[0];
-  const dest = activeOrder ? getDistrict(activeOrder.buyerKecamatan) : NGAWI_DISTRICTS[0];
+  const origin = activeOrder ? getDistrict(activeOrder.storeKecamatan) : GORONTALO_DISTRICTS[0];
+  const dest = activeOrder ? getDistrict(activeOrder.buyerKecamatan) : GORONTALO_DISTRICTS[0];
 
   let courierProgress = 0;
   if (activeOrder?.status === 'Dikemas') courierProgress = 0.15;
@@ -221,7 +221,7 @@ export function OrderTrackingView({
           Lacak Pesanan & Riwayat Transaksi
         </h1>
         <p className="mt-1 text-sm text-[#6B5846]">
-          Pantau lokasi pengiriman real-time di peta Kabupaten Ngawi, notifikasi berkala, dan beri ulasan produk.
+          Pantau lokasi pengiriman real-time di peta Gorontalo, notifikasi berkala, dan beri ulasan produk.
         </p>
       </div>
 
@@ -297,7 +297,7 @@ export function OrderTrackingView({
               </div>
             )}
 
-            {/* Real-Time Ngawi Map & ETA */}
+            {/* Real-Time Gorontalo Map & ETA */}
             <div className="rounded-xl border border-[#E6DFCF] bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFEAE0] pb-4">
                 <div>
@@ -308,12 +308,12 @@ export function OrderTrackingView({
                   </p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl font-bold text-[#261C12]">
-                      Peta Pengiriman Real-Time Ngawi
+                      Peta Pengiriman Real-Time Gorontalo
                     </h2>
                     {activeOrder.addressVerified && (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D6A4F]">
                         <ShieldCheck size={14} aria-hidden="true" />
-                        Rute Pengiriman Kab. Ngawi
+                        Rute Pengiriman Gorontalo
                       </span>
                     )}
                   </div>
@@ -357,7 +357,7 @@ export function OrderTrackingView({
                 </div>
               </div>
 
-              {/* Interactive SVG Map of 19 Ngawi Districts */}
+              {/* Interactive SVG Map of 28 Gorontalo Districts */}
               <div className="mt-4 overflow-hidden rounded-lg border border-[#E6DFCF] bg-[#FAF8F3] p-3">
                 <svg
                   viewBox="0 0 100 95"
@@ -365,38 +365,57 @@ export function OrderTrackingView({
                   role="img"
                   aria-label={`Peta pengiriman dari Kecamatan ${activeOrder.storeKecamatan} ke Kecamatan ${activeOrder.buyerKecamatan}`}
                 >
-                  {/* Subtle Kabupaten Ngawi territory silhouette */}
+                  {/* Subtle Kab. & Kota Gorontalo territory silhouette */}
                   <path
-                    d="M6 34 L18 20 L44 24 L70 32 L90 38 L92 56 L74 75 L35 86 L10 76 L4 52 Z"
+                    d="M4 16 L18 14 L34 22 L54 30 L74 32 L92 46 L94 82 L76 83 L42 86 L18 79 L5 46 Z"
                     fill="#F3EEE3"
                     stroke="#D6CCB8"
                     strokeWidth="0.7"
                   />
-                  {/* Bengawan Solo / Madiun river curve */}
-                  <path
-                    d="M7 38 Q30 43 54 46 T88 42"
-                    fill="none"
+                  {/* Subtle Danau Limboto */}
+                  <ellipse
+                    cx="60"
+                    cy="54"
+                    rx="7.5"
+                    ry="5.2"
+                    fill="#EAE2D2"
                     stroke="#D4C5A9"
-                    strokeWidth="0.6"
-                    strokeDasharray="1.5 1.5"
+                    strokeWidth="0.55"
                   />
-                  {/* Main Ngawi Inter-District Road Network */}
+                  {/* Main Gorontalo Inter-District Road Network */}
                   <g stroke="#E4D7BE" strokeWidth="0.55" fill="none">
-                    <line x1="8" y1="36" x2="23" y2="47" />
-                    <line x1="23" y1="47" x2="34" y2="44" />
-                    <line x1="34" y1="44" x2="54" y2="46" />
-                    <line x1="54" y1="46" x2="69" y2="49" />
-                    <line x1="69" y1="49" x2="86" y2="52" />
-                    <line x1="54" y1="46" x2="42" y2="55" />
-                    <line x1="54" y1="46" x2="56" y2="63" />
-                    <line x1="56" y1="63" x2="70" y2="70" />
-                    <line x1="42" y1="55" x2="25" y2="74" />
-                    <line x1="25" y1="74" x2="19" y2="64" />
-                    <line x1="19" y1="64" x2="12" y2="73" />
+                    <line x1="7" y1="19" x2="10" y2="31" />
+                    <line x1="10" y1="31" x2="19" y2="41" />
+                    <line x1="19" y1="41" x2="28" y2="28" />
+                    <line x1="28" y1="28" x2="39" y2="31" />
+                    <line x1="39" y1="31" x2="48" y2="37" />
+                    <line x1="48" y1="37" x2="57" y2="42" />
+                    <line x1="57" y1="42" x2="74" y2="50" />
+                    <line x1="74" y1="50" x2="81" y2="57" />
+                    <line x1="81" y1="57" x2="88" y2="53" />
+                    <line x1="39" y1="31" x2="34" y2="49" />
+                    <line x1="34" y1="49" x2="36" y2="59" />
+                    <line x1="36" y1="59" x2="44" y2="66" />
+                    <line x1="44" y1="66" x2="50" y2="63" />
+                    <line x1="50" y1="63" x2="64" y2="64" />
+                    <line x1="64" y1="64" x2="69" y2="61" />
+                    <line x1="69" y1="61" x2="74" y2="50" />
+                    <line x1="74" y1="50" x2="71" y2="36" />
+                    <line x1="71" y1="36" x2="82" y2="47" />
+                    <line x1="82" y1="47" x2="81" y2="57" />
+                    <line x1="81" y1="57" x2="80" y2="66" />
+                    <line x1="80" y1="66" x2="78" y2="78" />
+                    <line x1="76" y1="62" x2="81" y2="57" />
+                    <line x1="81" y1="57" x2="89" y2="63" />
+                    <line x1="89" y1="63" x2="90" y2="79" />
+                    <line x1="19" y1="41" x2="21" y2="74" />
+                    <line x1="21" y1="74" x2="33" y2="80" />
+                    <line x1="33" y1="80" x2="42" y2="81" />
+                    <line x1="42" y1="81" x2="44" y2="66" />
                   </g>
 
-                  {/* All 19 Ngawi Kecamatan Nodes */}
-                  {NGAWI_DISTRICTS.map((d) => {
+                  {/* All 28 Gorontalo Kecamatan Nodes */}
+                  {GORONTALO_DISTRICTS.map((d) => {
                     const isOrigin = d.name === origin.name;
                     const isDest = d.name === dest.name;
                     return (
@@ -404,14 +423,14 @@ export function OrderTrackingView({
                         <circle
                           cx={d.mapX}
                           cy={d.mapY}
-                          r={isOrigin || isDest ? 1.8 : 0.9}
+                          r={isOrigin || isDest ? 1.8 : 0.85}
                           fill={isOrigin ? '#C88A32' : isDest ? '#4E3620' : '#C8B9A6'}
                         />
                         <text
                           x={d.mapX}
-                          y={d.mapY - 2.2}
+                          y={d.mapY - 2.1}
                           textAnchor="middle"
-                          fontSize={isOrigin || isDest ? '2.8' : '2.1'}
+                          fontSize={isOrigin || isDest ? '2.7' : '1.85'}
                           fontWeight={isOrigin || isDest ? '700' : '500'}
                           fill={isOrigin || isDest ? '#261C12' : '#8A7662'}
                         >
@@ -613,7 +632,7 @@ export function OrderTrackingView({
                       required
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}
-                      placeholder="Bagaimana kesegaran telur dan kecepatan kurir Ngawi?"
+                      placeholder="Bagaimana kesegaran telur dan kecepatan kurir Gorontalo?"
                       className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
                     />
                   </div>
