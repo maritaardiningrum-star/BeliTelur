@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import {
   buildMerchantQrisSvgDataUrl,
   buildRealPhotoLogoStyle,
@@ -52,7 +51,10 @@ interface DatabaseSchema {
   sessions?: Record<string, string>;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_DATA_DIR = path.resolve(process.cwd(), 'data');
+const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, 'belitelur-db.json');
+const DATA_DIR = IS_VERCEL ? '/tmp/belitelur-data' : BUNDLED_DATA_DIR;
 const DB_FILE = path.join(DATA_DIR, 'belitelur-db.json');
 
 const sessions = new Map<string, string>(); // token -> sellerId
@@ -71,12 +73,23 @@ function verifyPassword(password: string, stored: string): boolean {
 }
 
 function loadOrCreateDatabase(): DatabaseSchema {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Ignore read-only fs errors
   }
-  if (fs.existsSync(DB_FILE)) {
+
+  const candidateFile = fs.existsSync(DB_FILE)
+    ? DB_FILE
+    : fs.existsSync(BUNDLED_DB_FILE)
+    ? BUNDLED_DB_FILE
+    : null;
+
+  if (candidateFile) {
     try {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const raw = fs.readFileSync(candidateFile, 'utf-8');
       const parsed = JSON.parse(raw) as DatabaseSchema;
       if (parsed.stores?.length >= 50 && parsed.products?.length > 0) {
         let upgraded = false;
@@ -163,7 +176,11 @@ function loadOrCreateDatabase(): DatabaseSchema {
           sessions.set(tok, sid);
         });
         if (upgraded) {
-          fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
+          try {
+            fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
+          } catch {
+            // Safe fallback if filesystem is read-only
+          }
         }
         return parsed;
       }
@@ -182,7 +199,11 @@ function loadOrCreateDatabase(): DatabaseSchema {
     chats: [],
     sessions: {},
   };
-  fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+  } catch {
+    // Safe fallback if filesystem is read-only
+  }
   return initialDb;
 }
 
@@ -190,7 +211,14 @@ const db: DatabaseSchema = loadOrCreateDatabase();
 
 function saveDb() {
   db.sessions = Object.fromEntries(sessions.entries());
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  } catch {
+    // Safe fallback if filesystem is read-only
+  }
 }
 
 function reconcileExpiredQrisOrders(): boolean {
@@ -270,9 +298,13 @@ async function ensureStoreAccurateCoords(store: Store): Promise<{ lat: number; l
   return { lat: resolved.lat, lng: resolved.lng };
 }
 
-async function startServer() {
+export function createApiApp(): express.Express {
   const app = express();
   app.use(express.json({ limit: '10mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, stores: db.stores.length, products: db.products.length });
+  });
 
   app.get('/api/bootstrap', (_req, res) => {
     reconcileExpiredQrisOrders();
@@ -1197,8 +1229,15 @@ async function startServer() {
     res.status(201).json({ review: newReview, store });
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
   const isProd = process.env.NODE_ENV === 'production';
+
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1212,10 +1251,12 @@ async function startServer() {
     });
   }
 
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`BeliTelur Gorontalo server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-startServer();
+if (!IS_VERCEL) {
+  startServer();
+}

@@ -9,6 +9,7 @@ import { OrderTrackingView } from './components/OrderTrackingView';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SellerAuthView } from './components/SellerAuthView';
 import { SellerDashboardView } from './components/SellerDashboardView';
+import { generateSeedData } from './data/seedGorontalo';
 import type { Order, Product, Review, SellerProfile, Store } from './types';
 import {
   LS_SELLER_TOKEN_KEY,
@@ -49,6 +50,7 @@ export default function App() {
   // Load initial catalog, rehydrate local registered seller backups, & restore guest buyer orders
   useEffect(() => {
     const load = async () => {
+      let loadedCatalog = false;
       try {
         const savedAccounts = getSavedAccounts();
         const savedCustomProducts = getSavedCustomProducts();
@@ -73,19 +75,19 @@ export default function App() {
               setSeller(syncData.seller);
               setSellerStore(syncData.store);
             }
-          } else {
-            const res = await fetch('/api/bootstrap');
+            loadedCatalog = Array.isArray(syncData.stores) && syncData.stores.length > 0;
+          }
+        }
+
+        if (!loadedCatalog) {
+          const res = await fetch('/api/bootstrap');
+          if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data.stores)) setStores(data.stores);
             if (Array.isArray(data.products)) setProducts(data.products);
             if (Array.isArray(data.reviews)) setReviews(data.reviews);
+            loadedCatalog = Array.isArray(data.stores) && data.stores.length > 0;
           }
-        } else {
-          const res = await fetch('/api/bootstrap');
-          const data = await res.json();
-          if (Array.isArray(data.stores)) setStores(data.stores);
-          if (Array.isArray(data.products)) setProducts(data.products);
-          if (Array.isArray(data.reviews)) setReviews(data.reviews);
         }
 
         const savedIdsRaw = localStorage.getItem(LS_ORDER_IDS_KEY);
@@ -93,16 +95,26 @@ export default function App() {
           const ids = JSON.parse(savedIdsRaw) as string[];
           if (Array.isArray(ids) && ids.length > 0) {
             const ordRes = await fetch(`/api/orders?ids=${encodeURIComponent(ids.join(','))}`);
-            const ordData = await ordRes.json();
-            if (Array.isArray(ordData.orders)) {
-              setBuyerOrders(ordData.orders);
-              if (ordData.orders.length > 0) {
-                setSelectedOrderId(ordData.orders[0].id);
+            if (ordRes.ok) {
+              const ordData = await ordRes.json();
+              if (Array.isArray(ordData.orders)) {
+                setBuyerOrders(ordData.orders);
+                if (ordData.orders.length > 0) {
+                  setSelectedOrderId(ordData.orders[0].id);
+                }
               }
             }
           }
         }
+      } catch {
+        // Fallback handled below
       } finally {
+        if (!loadedCatalog) {
+          const fallbackSeed = generateSeedData();
+          setStores(fallbackSeed.stores);
+          setProducts(fallbackSeed.products);
+          setReviews(fallbackSeed.reviews);
+        }
         setLoading(false);
       }
     };
