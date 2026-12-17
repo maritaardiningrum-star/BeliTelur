@@ -1,0 +1,912 @@
+import { useEffect, useState } from 'react';
+import { ExternalLink, LogOut, Package, PlusCircle, ShieldCheck, Store as StoreIcon, Trash2, Upload } from 'lucide-react';
+import { EGG_PHOTO_MAP } from '../data/seedNgawi';
+import type {
+  EggType,
+  EggUnit,
+  Order,
+  PaymentSupport,
+  Product,
+  SellerProfile,
+  Store,
+} from '../types';
+import {
+  EGG_TYPES,
+  EGG_UNITS,
+  computeSellerSummary,
+  formatRupiah,
+} from '../utils/marketplace';
+import { NGAWI_DISTRICT_NAMES, validateNgawiAddress } from '../utils/ngawi';
+import { ResilientImage, StoreBrandEmblem } from './Logo';
+
+type SellerTab = 'ringkasan' | 'produk' | 'tambah' | 'profil';
+
+interface SellerDashboardViewProps {
+  token: string;
+  seller: SellerProfile;
+  store: Store;
+  products: Product[];
+  onProductAdded: (product: Product) => void;
+  onProductUpdated: (product: Product) => void;
+  onProductDeleted: (productId: string) => void;
+  onStoreUpdated: (store: Store) => void;
+  onLogout: () => void;
+}
+
+export function SellerDashboardView({
+  token,
+  seller,
+  store,
+  products,
+  onProductAdded,
+  onProductUpdated,
+  onProductDeleted,
+  onStoreUpdated,
+  onLogout,
+}: SellerDashboardViewProps) {
+  const [tab, setTab] = useState<SellerTab>('ringkasan');
+  const [sellerOrders, setSellerOrders] = useState<Order[]>([]);
+  const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState('');
+
+  // Add Product Form State
+  const [prodName, setProdName] = useState('');
+  const [eggType, setEggType] = useState<EggType>('Ayam Ras');
+  const [unit, setUnit] = useState<EggUnit>('kg');
+  const [price, setPrice] = useState('27500');
+  const [stock, setStock] = useState('30');
+  const [minOrderQty, setMinOrderQty] = useState('10');
+  const [prodDesc, setProdDesc] = useState('');
+  const [prodImage, setProdImage] = useState('');
+  const [savingProduct, setSavingProduct] = useState(false);
+
+  // Edit Store Form State
+  const [storeName, setStoreName] = useState(store.name);
+  const [phone, setPhone] = useState(store.phone);
+  const [altPhone, setAltPhone] = useState(store.altPhone || '');
+  const [streetAddress, setStreetAddress] = useState(store.streetAddress);
+  const [houseNumber, setHouseNumber] = useState(store.houseNumber || '');
+  const [kecamatan, setKecamatan] = useState(store.kecamatan);
+  const [storeDesc, setStoreDesc] = useState(store.description || '');
+  const [paymentSupport, setPaymentSupport] = useState<PaymentSupport>(store.paymentSupport);
+  const [qrisImage, setQrisImage] = useState(store.qrisImage || '');
+  const [savingStore, setSavingStore] = useState(false);
+
+  // Inline quick stock/price/minOrderQty edit
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editPrice, setEditPrice] = useState('');
+  const [editStock, setEditStock] = useState('');
+  const [editMinOrderQty, setEditMinOrderQty] = useState('1');
+
+  const myProducts = products.filter((p) => p.storeId === store.id);
+  const summary = computeSellerSummary(myProducts);
+
+  useEffect(() => {
+    fetch('/api/orders/seller', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.orders)) setSellerOrders(data.orders);
+      })
+      .catch(() => {});
+  }, [token, tab]);
+
+  const handleImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: (val: string) => void
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setter(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setFeedback('');
+    setSavingProduct(true);
+    try {
+      const normalizedMinQty =
+        unit === 'butir' ? Math.max(1, Math.floor(Number(minOrderQty) || 1)) : undefined;
+
+      const res = await fetch('/api/seller/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: prodName,
+          eggType,
+          unit,
+          price: Number(price),
+          stock: Number(stock),
+          minOrderQty: normalizedMinQty,
+          description: prodDesc,
+          imageUrl: prodImage || EGG_PHOTO_MAP[eggType],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Gagal menambahkan produk.');
+        return;
+      }
+      onProductAdded(data.product);
+      setProdName('');
+      setProdDesc('');
+      setProdImage('');
+      setMinOrderQty('10');
+      setFeedback('Produk baru berhasil disimpan dan langsung tayang di katalog BeliTelur!');
+      setTab('produk');
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const handleSaveInlineEdit = async (product: Product) => {
+    setError('');
+    const res = await fetch(`/api/seller/products/${product.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        price: Number(editPrice),
+        stock: Number(editStock),
+        minOrderQty:
+          product.unit === 'butir'
+            ? Math.max(1, Math.floor(Number(editMinOrderQty) || 1))
+            : undefined,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.product) {
+      onProductUpdated(data.product);
+      setEditingId(null);
+      setFeedback('Harga, stok, & ketentuan produk diperbarui.');
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string) => {
+    const res = await fetch(`/api/seller/products/${productId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      onProductDeleted(productId);
+      setFeedback('Produk berhasil dihapus dari toko Anda.');
+    }
+  };
+
+  const handleUpdateStore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setFeedback('');
+
+    const storeAddrCheck = validateNgawiAddress({
+      kecamatan,
+      address: `${streetAddress.trim()}${houseNumber.trim() ? ` No. ${houseNumber.trim()}` : ''}`,
+      requireVillage: false,
+    });
+    if (!storeAddrCheck.valid) {
+      setError(storeAddrCheck.reason || 'Alamat toko harus berada di wilayah Kabupaten Ngawi.');
+      return;
+    }
+
+    setSavingStore(true);
+    try {
+      const res = await fetch('/api/seller/store', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: storeName,
+          phone,
+          altPhone,
+          streetAddress,
+          houseNumber,
+          kecamatan,
+          description: storeDesc,
+          paymentSupport,
+          qrisImage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Gagal memperbarui profil toko.');
+        return;
+      }
+      onStoreUpdated(data.store);
+      setFeedback('Profil toko berhasil diperbarui.');
+    } finally {
+      setSavingStore(false);
+    }
+  };
+
+  const handleAdvanceOrder = async (orderId: string) => {
+    const res = await fetch(`/api/orders/${orderId}/advance`, { method: 'POST' });
+    const data = await res.json();
+    if (res.ok && data.order) {
+      setSellerOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)));
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6DFCF] pb-5">
+        <div className="flex items-center gap-3.5">
+          <StoreBrandEmblem style={store.brandStyle} storeName={store.name} size={48} />
+          <div>
+            <p className="text-xs text-[#6B5846]">
+              Pemilik: {seller.fullName} · Kec. {store.kecamatan}
+            </p>
+            <h1 className="font-display text-2xl font-bold text-[#261C12]">
+              {store.name}
+            </h1>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#DDD5C5] bg-white px-4 py-2 text-xs font-semibold text-[#9B3B2B] transition-colors duration-150 hover:bg-[#FCE8E6]"
+        >
+          <LogOut size={14} aria-hidden="true" />
+          Keluar Akun
+        </button>
+      </div>
+
+      {/* Dashboard Tabs */}
+      <div className="mt-5 flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'ringkasan', label: 'Ringkasan' },
+            { id: 'produk', label: `Produk Saya (${myProducts.length})` },
+            { id: 'tambah', label: 'Tambah Produk' },
+            { id: 'profil', label: 'Profil Toko' },
+          ] as { id: SellerTab; label: string }[]
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              setTab(t.id);
+              setFeedback('');
+              setError('');
+            }}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
+              tab === t.id
+                ? 'bg-[#4E3620] text-white'
+                : 'border border-[#DDD5C5] bg-white text-[#261C12] hover:bg-[#FAF8F3]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {feedback && (
+        <p className="mt-4 rounded-lg bg-[#E9F5EE] px-4 py-2.5 text-xs font-semibold text-[#2D6A4F]">
+          {feedback}
+        </p>
+      )}
+      {error && (
+        <p className="mt-4 rounded-lg bg-[#FCE8E6] px-4 py-2.5 text-xs font-semibold text-[#9B3B2B]">
+          {error}
+        </p>
+      )}
+
+      {/* Tab 1: Ringkasan */}
+      {tab === 'ringkasan' && (
+        <section className="mt-6 space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-[#E6DFCF] bg-white p-5">
+              <p className="text-xs font-semibold text-[#6B5846]">Jumlah Produk</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#261C12]">
+                {summary.totalProducts}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E6DFCF] bg-white p-5">
+              <p className="text-xs font-semibold text-[#6B5846]">Stok Telur Habis</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#9B3B2B]">
+                {summary.outOfStockCount}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E6DFCF] bg-white p-5">
+              <p className="text-xs font-semibold text-[#6B5846]">Stok Menipis (≤ 10)</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#A46B13]">
+                {summary.lowStockCount}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E6DFCF] bg-white p-5">
+              <p className="text-xs font-semibold text-[#6B5846]">Jenis Telur Dijual</p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-[#4E3620]">
+                {summary.eggTypesCount}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E6DFCF] bg-white p-5">
+            <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-3">
+              <h2 className="font-display text-lg font-bold text-[#261C12]">
+                Pesanan Masuk Toko ({sellerOrders.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setTab('tambah')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4E3620] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918]"
+              >
+                <PlusCircle size={14} aria-hidden="true" />
+                Tambah Produk
+              </button>
+            </div>
+
+            {sellerOrders.length === 0 ? (
+              <p className="mt-4 text-sm text-[#6B5846]">
+                Belum ada pesanan masuk. Pastikan katalog produk telur Anda lengkap dengan foto dan harga terbaru.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {sellerOrders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6DFCF] bg-[#FAF8F3] p-3.5 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold text-[#261C12]">
+                        {ord.id} · {ord.productName} ({ord.quantity} {ord.unit})
+                      </p>
+                      <p className="text-xs text-[#6B5846]">
+                        Pembeli: {ord.buyerName} ({ord.buyerPhone}) · {ord.buyerAddress},{' '}
+                        {ord.buyerVillage ? `${ord.buyerVillage}, ` : ''}Kec. {ord.buyerKecamatan} ·{' '}
+                        <strong>{ord.distanceKm} km</strong>
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px]">
+                        {ord.addressVerified && (
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#2D6A4F]">
+                            <ShieldCheck size={12} aria-hidden="true" />
+                            Alamat Wilayah Kab. Ngawi
+                          </span>
+                        )}
+                        {typeof ord.buyerLat === 'number' && typeof ord.buyerLng === 'number' && (
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${ord.buyerLat},${ord.buyerLng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#4E3620] underline underline-offset-2"
+                          >
+                            Cek Titik Antar Maps
+                            <ExternalLink size={11} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold tabular-nums text-[#4E3620]">
+                        {formatRupiah(ord.totalPrice)}
+                      </span>
+                      <span className="text-xs font-semibold text-[#261C12]">{ord.status}</span>
+                      {ord.status !== 'Menunggu Pembayaran' &&
+                        ord.status !== 'Tiba di Tujuan' &&
+                        ord.status !== 'Dibatalkan' && (
+                          <button
+                            type="button"
+                            onClick={() => handleAdvanceOrder(ord.id)}
+                            className="rounded-lg bg-[#4E3620] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918]"
+                          >
+                            Proses Tahap Berikutnya
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Tab 2: Produk Saya */}
+      {tab === 'produk' && (
+        <section className="mt-6">
+          {myProducts.length === 0 ? (
+            <div className="rounded-xl border border-[#E6DFCF] bg-white p-10 text-center">
+              <Package size={32} className="mx-auto text-[#C88A32]" aria-hidden="true" />
+              <p className="mt-3 font-display text-lg font-bold text-[#261C12]">
+                Belum Ada Produk di Toko Anda
+              </p>
+              <p className="mt-1 text-sm text-[#6B5846]">
+                Tambahkan produk telur pertama Anda agar pembeli di Ngawi bisa langsung memesan.
+              </p>
+              <button
+                type="button"
+                onClick={() => setTab('tambah')}
+                className="mt-4 rounded-lg bg-[#4E3620] px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918]"
+              >
+                Tambah Produk Sekarang
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {myProducts.map((p) => (
+                <article
+                  key={p.id}
+                  className="flex flex-col overflow-hidden rounded-xl border border-[#E6DFCF] bg-white"
+                >
+                  <div className="aspect-[4/3] bg-[#F3EEE3]">
+                    <ResilientImage
+                      src={p.imageUrl}
+                      alt={p.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <p className="text-xs text-[#6B5846]">
+                        {p.eggType} · Satuan {p.unit}
+                      </p>
+                      <h3 className="mt-1 font-semibold text-[#261C12]">{p.name}</h3>
+                      {editingId === p.id ? (
+                        <div className="mt-3 space-y-2 rounded-lg border border-[#E6DFCF] bg-[#FAF8F3] p-2.5">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#6B5846]">
+                              Harga (Rp)
+                            </label>
+                            <input
+                              type="number"
+                              value={editPrice}
+                              onChange={(e) => setEditPrice(e.target.value)}
+                              className="mt-0.5 w-full rounded border border-[#DDD5C5] bg-white px-2 py-1 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#6B5846]">
+                              Stok ({p.unit})
+                            </label>
+                            <input
+                              type="number"
+                              value={editStock}
+                              onChange={(e) => setEditStock(e.target.value)}
+                              className="mt-0.5 w-full rounded border border-[#DDD5C5] bg-white px-2 py-1 text-xs"
+                            />
+                          </div>
+                          {p.unit === 'butir' && (
+                            <div>
+                              <label className="block text-[11px] font-semibold text-[#6B5846]">
+                                Minimal Pembelian (butir)
+                              </label>
+                              <input
+                                type="number"
+                                min={1}
+                                value={editMinOrderQty}
+                                onChange={(e) => setEditMinOrderQty(e.target.value)}
+                                className="mt-0.5 w-full rounded border border-[#DDD5C5] bg-white px-2 py-1 text-xs"
+                              />
+                            </div>
+                          )}
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveInlineEdit(p)}
+                              className="flex-1 rounded bg-[#4E3620] py-1 text-xs font-semibold text-white"
+                            >
+                              Simpan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="rounded border border-[#DDD5C5] bg-white px-2 py-1 text-xs"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="mt-2 flex items-baseline justify-between">
+                            <span className="font-bold tabular-nums text-[#4E3620]">
+                              {formatRupiah(p.price)} / {p.unit}
+                            </span>
+                            <span className="text-xs font-semibold tabular-nums text-[#261C12]">
+                              Stok: {p.stock}
+                            </span>
+                          </div>
+                          {p.unit === 'butir' && (p.minOrderQty || 1) > 1 && (
+                            <p className="mt-1 text-xs font-medium text-[#6B5846]">
+                              Min. beli {p.minOrderQty} butir
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex gap-2 border-t border-[#EFEAE0] pt-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(p.id);
+                          setEditPrice(String(p.price));
+                          setEditStock(String(p.stock));
+                          setEditMinOrderQty(String(p.minOrderQty || 1));
+                        }}
+                        className="flex-1 rounded-lg border border-[#DDD5C5] bg-white py-2 text-xs font-semibold text-[#261C12] transition-colors duration-150 hover:bg-[#FAF8F3]"
+                      >
+                        Ubah Harga / Stok
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p.id)}
+                        aria-label={`Hapus ${p.name}`}
+                        className="flex items-center justify-center rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-[#9B3B2B] transition-colors duration-150 hover:bg-[#FCE8E6]"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab 3: Tambah Produk */}
+      {tab === 'tambah' && (
+        <section className="mt-6 max-w-2xl rounded-xl border border-[#E6DFCF] bg-white p-6">
+          <h2 className="font-display text-xl font-bold text-[#261C12]">
+            Tambah Produk Telur Baru
+          </h2>
+          <p className="mt-1 text-xs text-[#6B5846]">
+            Produk yang disimpan akan otomatis muncul di daftar Produk Saya dan katalog publik Ngawi.
+          </p>
+
+          <form onSubmit={handleAddProduct} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="add-pname" className="block text-xs font-semibold text-[#261C12]">
+                Nama Produk *
+              </label>
+              <input
+                id="add-pname"
+                type="text"
+                required
+                value={prodName}
+                onChange={(e) => setProdName(e.target.value)}
+                placeholder="Contoh: Telur Ayam Ras Segar 1 Tray"
+                className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="add-etype" className="block text-xs font-semibold text-[#261C12]">
+                  Jenis Telur *
+                </label>
+                <select
+                  id="add-etype"
+                  value={eggType}
+                  onChange={(e) => setEggType(e.target.value as EggType)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                >
+                  {EGG_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="add-unit" className="block text-xs font-semibold text-[#261C12]">
+                  Satuan *
+                </label>
+                <select
+                  id="add-unit"
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value as EggUnit)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                >
+                  {EGG_UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="add-price" className="block text-xs font-semibold text-[#261C12]">
+                  Harga per Satuan (Rp) *
+                </label>
+                <input
+                  id="add-price"
+                  type="number"
+                  required
+                  min={100}
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm tabular-nums text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="add-stock" className="block text-xs font-semibold text-[#261C12]">
+                  Stok Tersedia *
+                </label>
+                <input
+                  id="add-stock"
+                  type="number"
+                  required
+                  min={0}
+                  value={stock}
+                  onChange={(e) => setStock(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm tabular-nums text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+
+              {unit === 'butir' && (
+                <div className="sm:col-span-2 rounded-xl border border-[#E6DFCF] bg-[#FAF8F3] p-4">
+                  <label
+                    htmlFor="add-min-order"
+                    className="block text-xs font-semibold text-[#261C12]"
+                  >
+                    Minimal Pembelian (Butir) *
+                  </label>
+                  <p className="mt-0.5 text-xs text-[#6B5846]">
+                    Tentukan jumlah minimal telur per pesanan untuk satuan butir agar pengiriman lebih aman dan efisien.
+                  </p>
+                  <input
+                    id="add-min-order"
+                    type="number"
+                    required
+                    min={1}
+                    value={minOrderQty}
+                    onChange={(e) => setMinOrderQty(e.target.value)}
+                    placeholder="Contoh: 10"
+                    className="mt-2 w-full max-w-xs rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-sm tabular-nums text-[#261C12]"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="add-desc" className="block text-xs font-semibold text-[#261C12]">
+                Deskripsi Produk (Opsional)
+              </label>
+              <textarea
+                id="add-desc"
+                rows={2}
+                value={prodDesc}
+                onChange={(e) => setProdDesc(e.target.value)}
+                placeholder="Contoh: Panen pagi ini, ukuran besar merata, cangkang bersih."
+                className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] placeholder:text-[#9A8A78] focus:border-[#4E3620] focus:outline-none"
+              />
+            </div>
+
+            <div className="rounded-xl border border-[#E6DFCF] bg-[#FAF8F3] p-4">
+              <label htmlFor="add-photo" className="block text-xs font-semibold text-[#261C12]">
+                Foto Produk (Upload Gambar)
+              </label>
+              <p className="mt-0.5 text-xs text-[#6B5846]">
+                Unggah foto produk asli Anda, atau biarkan kosong untuk memakai foto standar jenis telur.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                <label
+                  htmlFor="add-photo"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#DDD5C5] bg-white px-4 py-2 text-xs font-semibold text-[#261C12] transition-colors duration-150 hover:bg-[#F3EEE3]"
+                >
+                  <Upload size={14} aria-hidden="true" />
+                  Pilih Gambar Produk
+                  <input
+                    id="add-photo"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload(e, setProdImage)}
+                    className="sr-only"
+                  />
+                </label>
+                <img
+                  src={prodImage || EGG_PHOTO_MAP[eggType]}
+                  alt="Pratinjau foto produk"
+                  className="h-16 w-20 rounded-lg border border-[#E6DFCF] object-cover"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingProduct}
+              className="w-full rounded-lg bg-[#4E3620] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918]"
+            >
+              {savingProduct ? 'Menyimpan Produk...' : 'Simpan & Tayangkan Produk'}
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* Tab 4: Profil Toko */}
+      {tab === 'profil' && (
+        <section className="mt-6 max-w-2xl rounded-xl border border-[#E6DFCF] bg-white p-6">
+          <div className="flex items-center gap-2">
+            <StoreIcon size={20} className="text-[#C88A32]" aria-hidden="true" />
+            <h2 className="font-display text-xl font-bold text-[#261C12]">
+              Edit Profil Toko
+            </h2>
+          </div>
+
+          <form onSubmit={handleUpdateStore} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="prof-name" className="block text-xs font-semibold text-[#261C12]">
+                Nama Toko *
+              </label>
+              <input
+                id="prof-name"
+                type="text"
+                required
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="prof-phone" className="block text-xs font-semibold text-[#261C12]">
+                  Nomor Telepon *
+                </label>
+                <input
+                  id="prof-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="prof-altphone" className="block text-xs font-semibold text-[#261C12]">
+                  Telepon Lain (Opsional)
+                </label>
+                <input
+                  id="prof-altphone"
+                  type="tel"
+                  value={altPhone}
+                  onChange={(e) => setAltPhone(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-1">
+                <label htmlFor="prof-street" className="block text-xs font-semibold text-[#261C12]">
+                  Nama Jalan *
+                </label>
+                <input
+                  id="prof-street"
+                  type="text"
+                  required
+                  value={streetAddress}
+                  onChange={(e) => setStreetAddress(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="prof-no" className="block text-xs font-semibold text-[#261C12]">
+                  Nomor (Opsional)
+                </label>
+                <input
+                  id="prof-no"
+                  type="text"
+                  value={houseNumber}
+                  onChange={(e) => setHouseNumber(e.target.value)}
+                  placeholder="24 (Opsional)"
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="prof-kec" className="block text-xs font-semibold text-[#261C12]">
+                  Kecamatan (Ngawi) *
+                </label>
+                <select
+                  id="prof-kec"
+                  value={kecamatan}
+                  onChange={(e) => setKecamatan(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+                >
+                  {NGAWI_DISTRICT_NAMES.map((kec) => (
+                    <option key={kec} value={kec}>
+                      {kec}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="prof-desc" className="block text-xs font-semibold text-[#261C12]">
+                Deskripsi Toko
+              </label>
+              <textarea
+                id="prof-desc"
+                rows={2}
+                value={storeDesc}
+                onChange={(e) => setStoreDesc(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-[#DDD5C5] bg-white px-3 py-2.5 text-sm text-[#261C12] focus:border-[#4E3620] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-[#261C12]">
+                Metode Pembayaran
+              </span>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {(['COD', 'QRIS', 'Keduanya'] as PaymentSupport[]).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setPaymentSupport(opt)}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
+                      paymentSupport === opt
+                        ? 'border-[#4E3620] bg-[#4E3620] text-white'
+                        : 'border-[#DDD5C5] bg-white text-[#6B5846] hover:bg-[#FAF8F3]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {(paymentSupport === 'QRIS' || paymentSupport === 'Keduanya') && (
+              <div className="rounded-xl border border-[#E6DFCF] bg-[#FAF8F3] p-4">
+                <label htmlFor="prof-qris" className="block text-xs font-semibold text-[#261C12]">
+                  Foto QRIS Toko
+                </label>
+                <div className="mt-2 flex items-center gap-4">
+                  <label
+                    htmlFor="prof-qris"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#DDD5C5] bg-white px-3 py-2 text-xs font-semibold text-[#261C12] transition-colors duration-150 hover:bg-[#F3EEE3]"
+                  >
+                    <Upload size={14} aria-hidden="true" />
+                    Ganti Foto QRIS
+                    <input
+                      id="prof-qris"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, setQrisImage)}
+                      className="sr-only"
+                    />
+                  </label>
+                  {qrisImage && (
+                    <img
+                      src={qrisImage}
+                      alt="QRIS Toko"
+                      className="h-16 w-16 rounded border border-[#E6DFCF] bg-white object-contain"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={savingStore}
+              className="w-full rounded-lg bg-[#4E3620] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#3B2918]"
+            >
+              {savingStore ? 'Menyimpan...' : 'Simpan Perubahan Profil Toko'}
+            </button>
+          </form>
+        </section>
+      )}
+    </main>
+  );
+}

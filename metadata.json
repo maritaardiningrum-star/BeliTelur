@@ -1,0 +1,6 @@
+{
+  "name": "BeliTelur",
+  "description": "Marketplace agribisnis telur segar terpercaya dari peternak lokal seluruh Kabupaten Ngawi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
