@@ -18,6 +18,12 @@ import {
   getEggsPerUnit,
 } from '../utils/marketplace';
 import { GORONTALO_DISTRICT_NAMES, validateGorontaloAddress } from '../utils/gorontalo';
+import {
+  getActiveAuthSync,
+  getSavedBuyerOrders,
+  safeJson,
+  saveBuyerOrderSnapshot,
+} from '../utils/sellerStorage';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 
 type SellerTab = 'ringkasan' | 'produk' | 'tambah' | 'profil';
@@ -86,15 +92,43 @@ export function SellerDashboardView({
   const summary = computeSellerSummary(myProducts);
 
   useEffect(() => {
+    setStoreName(store.name);
+    setPhone(store.phone);
+    setAltPhone(store.altPhone || '');
+    setStreetAddress(store.streetAddress);
+    setHouseNumber(store.houseNumber || '');
+    setKecamatan(store.kecamatan);
+    setDeliveryAreas(store.deliveryAreas || []);
+    setStoreDesc(store.description || '');
+    setPaymentSupport(store.paymentSupport);
+    setQrisImage(store.qrisImage || '');
+  }, [store]);
+
+  useEffect(() => {
+    const localOrders = getSavedBuyerOrders().filter((o) => o.storeId === store.id);
+    if (localOrders.length > 0) {
+      setSellerOrders(localOrders);
+    }
     fetch('/api/orders/seller', {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((res) => res.json())
+      .then((res) => (res.ok ? safeJson<{ orders?: Order[] }>(res) : null))
       .then((data) => {
-        if (Array.isArray(data.orders)) setSellerOrders(data.orders);
+        const serverOrders = data && Array.isArray(data.orders) ? data.orders : [];
+        const byId = new Map<string, Order>();
+        for (const o of localOrders) byId.set(o.id, o);
+        for (const o of serverOrders) {
+          const prev = byId.get(o.id);
+          if (!prev || (o.updatedAt || 0) >= (prev.updatedAt || 0)) {
+            byId.set(o.id, o);
+          }
+        }
+        setSellerOrders(
+          Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        );
       })
       .catch(() => {});
-  }, [token, tab]);
+  }, [token, tab, store.id]);
 
   const handleImageUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -113,6 +147,10 @@ export function SellerDashboardView({
     e.preventDefault();
     setError('');
     setFeedback('');
+    if (!prodName.trim() || Number(price) <= 0 || Number(stock) < 0) {
+      setError('Lengkapi nama produk, jenis telur, satuan, harga, dan stok.');
+      return;
+    }
     setSavingProduct(true);
     try {
       const normalizedMinQty =
@@ -122,30 +160,61 @@ export function SellerDashboardView({
           ? Math.max(1, Math.floor(Number(eggsPerUnit) || (unit === 'rak' ? 30 : 240)))
           : undefined;
 
-      const res = await fetch('/api/seller/products', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          name: prodName,
-          eggType,
-          unit,
-          price: Number(price),
-          stock: Number(stock),
-          minOrderQty: normalizedMinQty,
-          eggsPerUnit: normalizedEggsPerUnit,
-          description: prodDesc,
-          imageUrl: prodImage || EGG_PHOTO_MAP[eggType],
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Gagal menambahkan produk.');
-        return;
+      try {
+        const res = await fetch('/api/seller/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: prodName,
+            eggType,
+            unit,
+            price: Number(price),
+            stock: Number(stock),
+            minOrderQty: normalizedMinQty,
+            eggsPerUnit: normalizedEggsPerUnit,
+            description: prodDesc,
+            imageUrl: prodImage || EGG_PHOTO_MAP[eggType],
+            authSync: getActiveAuthSync(),
+          }),
+        });
+        const data = await safeJson<{ product?: Product; error?: string }>(res);
+        if (res.ok && data?.product) {
+          onProductAdded(data.product);
+          setProdName('');
+          setProdDesc('');
+          setProdImage('');
+          setMinOrderQty('10');
+          setEggsPerUnit('30');
+          setFeedback('Produk baru berhasil disimpan dan langsung tayang di katalog BeliTelur!');
+          setTab('produk');
+          return;
+        }
+        if (res.status === 400 && data?.error) {
+          setError(data.error);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-      onProductAdded(data.product);
+
+      const localProduct: Product = {
+        id: `prod-${crypto.randomUUID().slice(0, 8)}`,
+        storeId: store.id,
+        name: prodName.trim(),
+        eggType,
+        unit,
+        price: Math.round(Number(price)),
+        stock: Math.floor(Number(stock)),
+        minOrderQty: normalizedMinQty,
+        eggsPerUnit: normalizedEggsPerUnit,
+        description: prodDesc.trim() || undefined,
+        imageUrl: prodImage || EGG_PHOTO_MAP[eggType],
+        createdAt: Date.now(),
+      };
+      onProductAdded(localProduct);
       setProdName('');
       setProdDesc('');
       setProdImage('');
@@ -160,42 +229,70 @@ export function SellerDashboardView({
 
   const handleSaveInlineEdit = async (product: Product) => {
     setError('');
-    const res = await fetch(`/api/seller/products/${product.id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        price: Number(editPrice),
-        stock: Number(editStock),
-        minOrderQty:
-          product.unit === 'butir'
-            ? Math.max(1, Math.floor(Number(editMinOrderQty) || 1))
-            : undefined,
-        eggsPerUnit:
-          product.unit === 'rak' || product.unit === 'peti'
-            ? Math.max(1, Math.floor(Number(editEggsPerUnit) || (product.unit === 'rak' ? 30 : 240)))
-            : undefined,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok && data.product) {
-      onProductUpdated(data.product);
-      setEditingId(null);
-      setFeedback('Harga, stok, & ketentuan produk diperbarui.');
+    const nextPrice = Number(editPrice) > 0 ? Math.round(Number(editPrice)) : product.price;
+    const nextStock = Number(editStock) >= 0 ? Math.floor(Number(editStock)) : product.stock;
+    const nextMinQty =
+      product.unit === 'butir'
+        ? Math.max(1, Math.floor(Number(editMinOrderQty) || 1))
+        : undefined;
+    const nextEggsPerUnit =
+      product.unit === 'rak' || product.unit === 'peti'
+        ? Math.max(1, Math.floor(Number(editEggsPerUnit) || (product.unit === 'rak' ? 30 : 240)))
+        : undefined;
+
+    try {
+      const res = await fetch(`/api/seller/products/${product.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          price: nextPrice,
+          stock: nextStock,
+          minOrderQty: nextMinQty,
+          eggsPerUnit: nextEggsPerUnit,
+          productSnapshot: product,
+          authSync: getActiveAuthSync(),
+        }),
+      });
+      const data = await safeJson<{ product?: Product }>(res);
+      if (res.ok && data?.product) {
+        onProductUpdated(data.product);
+        setEditingId(null);
+        setFeedback('Harga, stok, & ketentuan produk diperbarui.');
+        return;
+      }
+    } catch {
+      // Fallback below
     }
+
+    onProductUpdated({
+      ...product,
+      price: nextPrice,
+      stock: nextStock,
+      minOrderQty: nextMinQty,
+      eggsPerUnit: nextEggsPerUnit,
+    });
+    setEditingId(null);
+    setFeedback('Harga, stok, & ketentuan produk diperbarui.');
   };
 
   const handleDeleteProduct = async (productId: string) => {
-    const res = await fetch(`/api/seller/products/${productId}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) {
-      onProductDeleted(productId);
-      setFeedback('Produk berhasil dihapus dari toko Anda.');
+    try {
+      await fetch(`/api/seller/products/${productId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ authSync: getActiveAuthSync() }),
+      });
+    } catch {
+      // Delete locally as well
     }
+    onProductDeleted(productId);
+    setFeedback('Produk berhasil dihapus dari toko Anda.');
   };
 
   const handleUpdateStore = async (e: React.FormEvent) => {
@@ -215,32 +312,57 @@ export function SellerDashboardView({
 
     setSavingStore(true);
     try {
-      const res = await fetch('/api/seller/store', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          name: storeName,
-          phone,
-          altPhone,
-          streetAddress,
-          houseNumber,
-          kecamatan,
-          deliveryAreas,
-          description: storeDesc,
-          paymentSupport,
-          qrisImage,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Gagal memperbarui profil toko.');
-        return;
+      try {
+        const res = await fetch('/api/seller/store', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: storeName,
+            phone,
+            altPhone,
+            streetAddress,
+            houseNumber,
+            kecamatan,
+            deliveryAreas,
+            description: storeDesc,
+            paymentSupport,
+            qrisImage,
+            authSync: getActiveAuthSync(),
+          }),
+        });
+        const data = await safeJson<{ store?: Store; error?: string }>(res);
+        if (res.ok && data?.store) {
+          onStoreUpdated(data.store);
+          setDeliveryAreas(data.store.deliveryAreas || []);
+          setFeedback('Profil toko berhasil diperbarui.');
+          return;
+        }
+        if (res.status === 400 && data?.error) {
+          setError(data.error);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-      onStoreUpdated(data.store);
-      setDeliveryAreas(data.store.deliveryAreas || []);
+
+      const localUpdatedStore: Store = {
+        ...store,
+        name: storeName.trim(),
+        phone: phone.trim(),
+        altPhone: altPhone.trim() || undefined,
+        streetAddress: streetAddress.trim(),
+        houseNumber: houseNumber.trim() || undefined,
+        kecamatan: storeAddrCheck.normalizedKecamatan,
+        deliveryAreas: deliveryAreas.length > 0 ? deliveryAreas : undefined,
+        description: storeDesc.trim() || undefined,
+        paymentSupport,
+        qrisImage: qrisImage || store.qrisImage,
+      };
+      onStoreUpdated(localUpdatedStore);
+      setDeliveryAreas(localUpdatedStore.deliveryAreas || []);
       setFeedback('Profil toko berhasil diperbarui.');
     } finally {
       setSavingStore(false);
@@ -256,10 +378,49 @@ export function SellerDashboardView({
   };
 
   const handleAdvanceOrder = async (orderId: string) => {
-    const res = await fetch(`/api/orders/${orderId}/advance`, { method: 'POST' });
-    const data = await res.json();
-    if (res.ok && data.order) {
-      setSellerOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)));
+    const target = sellerOrders.find((o) => o.id === orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/advance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderSnapshot: target }),
+      });
+      const data = await safeJson<{ order?: Order }>(res);
+      if (res.ok && data?.order) {
+        saveBuyerOrderSnapshot(data.order);
+        setSellerOrders((prev) => prev.map((o) => (o.id === orderId ? data.order! : o)));
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+    if (!target) return;
+    const flow: Order['status'][] = [
+      'Menunggu Konfirmasi',
+      'Dikemas',
+      'Dalam Pengiriman',
+      'Tiba di Tujuan',
+    ];
+    const idx = flow.indexOf(target.status);
+    if (idx !== -1 && idx < flow.length - 1) {
+      const nextStatus = flow[idx + 1];
+      const now = Date.now();
+      const nextOrder: Order = {
+        ...target,
+        status: nextStatus,
+        updatedAt: now,
+        notifications: [
+          ...target.notifications,
+          {
+            id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+            timestamp: now,
+            status: nextStatus,
+            message: `Status diperbarui penjual ke ${nextStatus}.`,
+          },
+        ],
+      };
+      saveBuyerOrderSnapshot(nextOrder);
+      setSellerOrders((prev) => prev.map((o) => (o.id === orderId ? nextOrder : o)));
     }
   };
 

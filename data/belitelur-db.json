@@ -1733,7 +1733,7 @@
       "price": 26700,
       "stock": 0,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Kandang Ayam Pilohayanga Jaya di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-01-1.jpg",
       "createdAt": 1796736486860
     },
     {
@@ -1746,7 +1746,7 @@
       "stock": 31,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Kandang Ayam Pilohayanga Jaya di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-01-2.jpg",
       "createdAt": 1796520486860
     },
     {
@@ -1759,7 +1759,7 @@
       "stock": 38,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Kandang Ayam Pilohayanga Jaya di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-01-3.jpg",
       "createdAt": 1796304486860
     },
     {
@@ -1772,7 +1772,7 @@
       "stock": 35,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Peternakan Berkah Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-02-1.jpg",
       "createdAt": 1796737086860
     },
     {
@@ -1785,7 +1785,7 @@
       "stock": 42,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Peternakan Berkah Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-02-2.jpg",
       "createdAt": 1796521086860
     },
     {
@@ -1798,7 +1798,7 @@
       "stock": 49,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Peternakan Berkah Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-02-3.jpg",
       "createdAt": 1796305086860
     },
     {
@@ -1811,7 +1811,7 @@
       "stock": 46,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Sumber Telur Pilohayanga Barat di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-03-1.jpg",
       "createdAt": 1796737686860
     },
     {
@@ -1824,7 +1824,7 @@
       "stock": 53,
       "minOrderQty": 6,
       "description": "Telur Omega-3 Grade Super panen harian langsung dari kandang Sumber Telur Pilohayanga Barat di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-03-2.jpg",
       "createdAt": 1796521686860
     },
     {
@@ -1836,7 +1836,7 @@
       "price": 41700,
       "stock": 60,
       "description": "Telur Puyuh Segar Pilihan panen harian langsung dari kandang Sumber Telur Pilohayanga Barat di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-03-3.jpg",
       "createdAt": 1796305686860
     },
     {
@@ -1849,7 +1849,7 @@
       "stock": 57,
       "minOrderQty": 6,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Kandang Mandiri Telaga di Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-04-1.jpg",
       "createdAt": 1796738286860
     },
     {
@@ -1862,7 +1862,7 @@
       "stock": 64,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Kandang Mandiri Telaga di Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-04-2.jpg",
       "createdAt": 1796522286860
     },
     {
@@ -1875,7 +1875,7 @@
       "stock": 71,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Kandang Mandiri Telaga di Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-04-3.jpg",
       "createdAt": 1796306286860
     },
     {
@@ -1887,7 +1887,7 @@
       "price": 28400,
       "stock": 68,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Agribisnis Hulawa Farm di Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-05-1.jpg",
       "createdAt": 1796738886860
     },
     {
@@ -1900,7 +1900,7 @@
       "stock": 75,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Agribisnis Hulawa Farm di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-05-2.jpg",
       "createdAt": 1796522886860
     },
     {
@@ -1913,7 +1913,7 @@
       "stock": 82,
       "eggsPerUnit": 210,
       "description": "Telur Omega-3 Grosir 1 Peti panen harian langsung dari kandang Agribisnis Hulawa Farm di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 210 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-05-3.jpg",
       "createdAt": 1796306886860
     },
     {
@@ -1926,7 +1926,7 @@
       "stock": 79,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Sinar Pagi Dulohupa di Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-06-1.jpg",
       "createdAt": 1796739486860
     },
     {
@@ -1939,7 +1939,7 @@
       "stock": 86,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Sinar Pagi Dulohupa di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-06-2.jpg",
       "createdAt": 1796523486860
     },
     {
@@ -1952,7 +1952,7 @@
       "stock": 93,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Arab 1 Rak panen harian langsung dari kandang Sinar Pagi Dulohupa di Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-06-3.jpg",
       "createdAt": 1796307486860
     },
     {
@@ -1965,7 +1965,7 @@
       "stock": 90,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Mitra Unggas Mongolato di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-07-1.jpg",
       "createdAt": 1796740086860
     },
     {
@@ -1978,7 +1978,7 @@
       "stock": 97,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Mitra Unggas Mongolato di Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-07-2.jpg",
       "createdAt": 1796524086860
     },
     {
@@ -1991,7 +1991,7 @@
       "stock": 104,
       "eggsPerUnit": 150,
       "description": "Telur Asin Grosir 1 Peti panen harian langsung dari kandang Mitra Unggas Mongolato di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 150 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-07-3.jpg",
       "createdAt": 1796308086860
     },
     {
@@ -2004,7 +2004,7 @@
       "stock": 101,
       "minOrderQty": 8,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Lumbung Telur Telaga Biru di Kec. Telaga Biru, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-08-1.jpg",
       "createdAt": 1796740686860
     },
     {
@@ -2016,7 +2016,7 @@
       "price": 35000,
       "stock": 108,
       "description": "Telur Ayam Omega-3 Kuning Pekat panen harian langsung dari kandang Lumbung Telur Telaga Biru di Kec. Telaga Biru, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-08-2.jpg",
       "createdAt": 1796524686860
     },
     {
@@ -2029,7 +2029,7 @@
       "stock": 5,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Lumbung Telur Telaga Biru di Kec. Telaga Biru, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-08-3.jpg",
       "createdAt": 1796308686860
     },
     {
@@ -2042,7 +2042,7 @@
       "stock": 27,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Pentadio Agro Unggas di Kec. Telaga Biru, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-09-1.jpg",
       "createdAt": 1796741286860
     },
     {
@@ -2055,7 +2055,7 @@
       "stock": 6,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Pentadio Agro Unggas di Kec. Telaga Biru, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-09-2.jpg",
       "createdAt": 1796525286860
     },
     {
@@ -2068,7 +2068,7 @@
       "stock": 41,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Pentadio Agro Unggas di Kec. Telaga Biru, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-09-3.jpg",
       "createdAt": 1796309286860
     },
     {
@@ -2081,7 +2081,7 @@
       "stock": 7,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Talaga Jaya Farm di Kec. Talaga Jaya, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-10-1.jpg",
       "createdAt": 1796741886860
     },
     {
@@ -2094,7 +2094,7 @@
       "stock": 45,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Talaga Jaya Farm di Kec. Talaga Jaya, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-10-2.jpg",
       "createdAt": 1796525886860
     },
     {
@@ -2107,7 +2107,7 @@
       "stock": 52,
       "eggsPerUnit": 150,
       "description": "Telur Asin Grosir 1 Peti panen harian langsung dari kandang Talaga Jaya Farm di Kec. Talaga Jaya, Gorontalo. Kemasan 1 peti berisi 150 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-10-3.jpg",
       "createdAt": 1796309886860
     },
     {
@@ -2120,7 +2120,7 @@
       "stock": 49,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Berkah Tilango Telur di Kec. Tilango, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-11-1.jpg",
       "createdAt": 1796742486860
     },
     {
@@ -2132,7 +2132,7 @@
       "price": 57500,
       "stock": 56,
       "description": "Telur Ayam Kampung Curah panen harian langsung dari kandang Berkah Tilango Telur di Kec. Tilango, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-11-2.jpg",
       "createdAt": 1796526486860
     },
     {
@@ -2145,7 +2145,7 @@
       "stock": 63,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Berkah Tilango Telur di Kec. Tilango, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-11-3.jpg",
       "createdAt": 1796310486860
     },
     {
@@ -2158,7 +2158,7 @@
       "stock": 60,
       "minOrderQty": 10,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Kandang Harapan Limboto di Kec. Limboto, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-12-1.jpg",
       "createdAt": 1796743086860
     },
     {
@@ -2170,7 +2170,7 @@
       "price": 33400,
       "stock": 67,
       "description": "Telur Ayam Omega-3 Kuning Pekat panen harian langsung dari kandang Kandang Harapan Limboto di Kec. Limboto, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-12-2.jpg",
       "createdAt": 1796527086860
     },
     {
@@ -2183,7 +2183,7 @@
       "stock": 74,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Kandang Harapan Limboto di Kec. Limboto, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-12-3.jpg",
       "createdAt": 1796311086860
     },
     {
@@ -2195,7 +2195,7 @@
       "price": 28800,
       "stock": 71,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Sejahtera Farm Hunggaluwa di Kec. Limboto, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-13-1.jpg",
       "createdAt": 1796743686860
     },
     {
@@ -2208,7 +2208,7 @@
       "stock": 78,
       "eggsPerUnit": 90,
       "description": "Telur Puyuh 1 Rak panen harian langsung dari kandang Sejahtera Farm Hunggaluwa di Kec. Limboto, Gorontalo. Kemasan 1 rak berisi 90 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-13-2.jpg",
       "createdAt": 1796527686860
     },
     {
@@ -2221,7 +2221,7 @@
       "stock": 85,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Sejahtera Farm Hunggaluwa di Kec. Limboto, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-13-3.jpg",
       "createdAt": 1796311686860
     },
     {
@@ -2234,7 +2234,7 @@
       "stock": 82,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Surya Egg Hutuo di Kec. Limboto, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-14-1.jpg",
       "createdAt": 1796744286860
     },
     {
@@ -2247,7 +2247,7 @@
       "stock": 89,
       "eggsPerUnit": 210,
       "description": "Telur Omega-3 Grosir 1 Peti panen harian langsung dari kandang Surya Egg Hutuo di Kec. Limboto, Gorontalo. Kemasan 1 peti berisi 210 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-14-2.jpg",
       "createdAt": 1796528286860
     },
     {
@@ -2260,7 +2260,7 @@
       "stock": 96,
       "minOrderQty": 6,
       "description": "Telur Ayam Arab Putih Jamu panen harian langsung dari kandang Surya Egg Hutuo di Kec. Limboto, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-14-3.jpg",
       "createdAt": 1796312286860
     },
     {
@@ -2273,7 +2273,7 @@
       "stock": 93,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Limboto Barat Unggas di Kec. Limboto Barat, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-15-1.jpg",
       "createdAt": 1796744886860
     },
     {
@@ -2286,7 +2286,7 @@
       "stock": 100,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Limboto Barat Unggas di Kec. Limboto Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-15-2.jpg",
       "createdAt": 1796528886860
     },
     {
@@ -2299,7 +2299,7 @@
       "stock": 107,
       "minOrderQty": 8,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Limboto Barat Unggas di Kec. Limboto Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-15-3.jpg",
       "createdAt": 1796312886860
     },
     {
@@ -2311,7 +2311,7 @@
       "price": 53400,
       "stock": 104,
       "description": "Telur Ayam Kampung Curah panen harian langsung dari kandang Yosonegoro Egg Corner di Kec. Limboto Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-16-1.jpg",
       "createdAt": 1796745486860
     },
     {
@@ -2323,7 +2323,7 @@
       "price": 28400,
       "stock": 26,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Yosonegoro Egg Corner di Kec. Limboto Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-16-2.jpg",
       "createdAt": 1796529486860
     },
     {
@@ -2336,7 +2336,7 @@
       "stock": 0,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Yosonegoro Egg Corner di Kec. Limboto Barat, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-16-3.jpg",
       "createdAt": 1796313486860
     },
     {
@@ -2348,7 +2348,7 @@
       "price": 27600,
       "stock": 30,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Isimu Makmur Farm di Kec. Tibawa, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-17-1.jpg",
       "createdAt": 1796746086860
     },
     {
@@ -2361,7 +2361,7 @@
       "stock": 0,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Isimu Makmur Farm di Kec. Tibawa, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-17-2.jpg",
       "createdAt": 1796530086860
     },
     {
@@ -2374,7 +2374,7 @@
       "stock": 8,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Isimu Makmur Farm di Kec. Tibawa, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-17-3.jpg",
       "createdAt": 1796314086860
     },
     {
@@ -2387,7 +2387,7 @@
       "stock": 0,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Tibawa Fresh Egg di Kec. Tibawa, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-18-1.jpg",
       "createdAt": 1796746686860
     },
     {
@@ -2400,7 +2400,7 @@
       "stock": 9,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Tibawa Fresh Egg di Kec. Tibawa, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-18-2.jpg",
       "createdAt": 1796530686860
     },
     {
@@ -2413,7 +2413,7 @@
       "stock": 55,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Tibawa Fresh Egg di Kec. Tibawa, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-18-3.jpg",
       "createdAt": 1796314686860
     },
     {
@@ -2426,7 +2426,7 @@
       "stock": 4,
       "minOrderQty": 4,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Tabongo Berkah Kandang di Kec. Tabongo, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-19-1.jpg",
       "createdAt": 1796747286860
     },
     {
@@ -2439,7 +2439,7 @@
       "stock": 59,
       "minOrderQty": 8,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Tabongo Berkah Kandang di Kec. Tabongo, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-19-2.jpg",
       "createdAt": 1796531286860
     },
     {
@@ -2452,7 +2452,7 @@
       "stock": 66,
       "eggsPerUnit": 150,
       "description": "Telur Asin Grosir 1 Peti panen harian langsung dari kandang Tabongo Berkah Kandang di Kec. Tabongo, Gorontalo. Kemasan 1 peti berisi 150 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-19-3.jpg",
       "createdAt": 1796315286860
     },
     {
@@ -2465,7 +2465,7 @@
       "stock": 63,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Batudaa Agro Telur di Kec. Batudaa, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-20-1.jpg",
       "createdAt": 1796747886860
     },
     {
@@ -2478,7 +2478,7 @@
       "stock": 70,
       "minOrderQty": 10,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Batudaa Agro Telur di Kec. Batudaa, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-20-2.jpg",
       "createdAt": 1796531886860
     },
     {
@@ -2491,7 +2491,7 @@
       "stock": 77,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Batudaa Agro Telur di Kec. Batudaa, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-20-3.jpg",
       "createdAt": 1796315886860
     },
     {
@@ -2504,7 +2504,7 @@
       "stock": 74,
       "eggsPerUnit": 150,
       "description": "Telur Asin Grosir 1 Peti panen harian langsung dari kandang Pesisir Unggas Batudaa Pantai di Kec. Batudaa Pantai, Gorontalo. Kemasan 1 peti berisi 150 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-21-1.jpg",
       "createdAt": 1796748486860
     },
     {
@@ -2517,7 +2517,7 @@
       "stock": 81,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Pesisir Unggas Batudaa Pantai di Kec. Batudaa Pantai, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-21-2.jpg",
       "createdAt": 1796532486860
     },
     {
@@ -2530,7 +2530,7 @@
       "stock": 88,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Pesisir Unggas Batudaa Pantai di Kec. Batudaa Pantai, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-21-3.jpg",
       "createdAt": 1796316486860
     },
     {
@@ -2543,7 +2543,7 @@
       "stock": 85,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Biluhu Lestari Farm di Kec. Biluhu, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-22-1.jpg",
       "createdAt": 1796749086860
     },
     {
@@ -2556,7 +2556,7 @@
       "stock": 92,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Arab 1 Rak panen harian langsung dari kandang Biluhu Lestari Farm di Kec. Biluhu, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-22-2.jpg",
       "createdAt": 1796533086860
     },
     {
@@ -2569,7 +2569,7 @@
       "stock": 99,
       "minOrderQty": 10,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Biluhu Lestari Farm di Kec. Biluhu, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-22-3.jpg",
       "createdAt": 1796317086860
     },
     {
@@ -2582,7 +2582,7 @@
       "stock": 96,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Bongomeme Tani Telur di Kec. Bongomeme, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-23-1.jpg",
       "createdAt": 1796749686860
     },
     {
@@ -2595,7 +2595,7 @@
       "stock": 103,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Bongomeme Tani Telur di Kec. Bongomeme, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-23-2.jpg",
       "createdAt": 1796533686860
     },
     {
@@ -2608,7 +2608,7 @@
       "stock": 25,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Bongomeme Tani Telur di Kec. Bongomeme, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-23-3.jpg",
       "createdAt": 1796317686860
     },
     {
@@ -2621,7 +2621,7 @@
       "stock": 107,
       "minOrderQty": 10,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Dungaliyo Farm Sentosa di Kec. Dungaliyo, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-24-1.jpg",
       "createdAt": 1796750286860
     },
     {
@@ -2634,7 +2634,7 @@
       "stock": 29,
       "minOrderQty": 6,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Dungaliyo Farm Sentosa di Kec. Dungaliyo, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-24-2.jpg",
       "createdAt": 1796534286860
     },
     {
@@ -2647,7 +2647,7 @@
       "stock": 36,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Dungaliyo Farm Sentosa di Kec. Dungaliyo, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-24-3.jpg",
       "createdAt": 1796318286860
     },
     {
@@ -2659,7 +2659,7 @@
       "price": 28000,
       "stock": 33,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Pulubala Raya Egg di Kec. Pulubala, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-25-1.jpg",
       "createdAt": 1796750886860
     },
     {
@@ -2672,7 +2672,7 @@
       "stock": 40,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Pulubala Raya Egg di Kec. Pulubala, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-25-2.jpg",
       "createdAt": 1796534886860
     },
     {
@@ -2685,7 +2685,7 @@
       "stock": 47,
       "eggsPerUnit": 450,
       "description": "Telur Puyuh Grosir 1 Peti panen harian langsung dari kandang Pulubala Raya Egg di Kec. Pulubala, Gorontalo. Kemasan 1 peti berisi 450 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-25-3.jpg",
       "createdAt": 1796318886860
     },
     {
@@ -2698,7 +2698,7 @@
       "stock": 44,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Boliyohuto Mandiri Unggas di Kec. Boliyohuto, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-26-1.jpg",
       "createdAt": 1796751486860
     },
     {
@@ -2711,7 +2711,7 @@
       "stock": 51,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Boliyohuto Mandiri Unggas di Kec. Boliyohuto, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-26-2.jpg",
       "createdAt": 1796535486860
     },
     {
@@ -2723,7 +2723,7 @@
       "price": 55000,
       "stock": 5,
       "description": "Telur Ayam Kampung Curah panen harian langsung dari kandang Boliyohuto Mandiri Unggas di Kec. Boliyohuto, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-26-3.jpg",
       "createdAt": 1796319486860
     },
     {
@@ -2736,7 +2736,7 @@
       "stock": 55,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Mootilango Segar Farm di Kec. Mootilango, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-27-1.jpg",
       "createdAt": 1796752086860
     },
     {
@@ -2749,7 +2749,7 @@
       "stock": 6,
       "minOrderQty": 6,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Mootilango Segar Farm di Kec. Mootilango, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-27-2.jpg",
       "createdAt": 1796536086860
     },
     {
@@ -2761,7 +2761,7 @@
       "price": 35500,
       "stock": 69,
       "description": "Telur Ayam Omega-3 Kuning Pekat panen harian langsung dari kandang Mootilango Segar Farm di Kec. Mootilango, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-27-3.jpg",
       "createdAt": 1796320086860
     },
     {
@@ -2774,7 +2774,7 @@
       "stock": 7,
       "minOrderQty": 6,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Tolangohula Agro Egg di Kec. Tolangohula, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-28-1.jpg",
       "createdAt": 1796752686860
     },
     {
@@ -2787,7 +2787,7 @@
       "stock": 73,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Tolangohula Agro Egg di Kec. Tolangohula, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-28-2.jpg",
       "createdAt": 1796536686860
     },
     {
@@ -2800,7 +2800,7 @@
       "stock": 80,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Tolangohula Agro Egg di Kec. Tolangohula, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-28-3.jpg",
       "createdAt": 1796320686860
     },
     {
@@ -2813,7 +2813,7 @@
       "stock": 77,
       "minOrderQty": 8,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Asparaga Lestari Telur di Kec. Asparaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-29-1.jpg",
       "createdAt": 1796753286860
     },
     {
@@ -2825,7 +2825,7 @@
       "price": 47000,
       "stock": 84,
       "description": "Telur Ayam Arab Pilihan panen harian langsung dari kandang Asparaga Lestari Telur di Kec. Asparaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-29-2.jpg",
       "createdAt": 1796537286860
     },
     {
@@ -2838,7 +2838,7 @@
       "stock": 91,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Asparaga Lestari Telur di Kec. Asparaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-29-3.jpg",
       "createdAt": 1796321286860
     },
     {
@@ -2851,7 +2851,7 @@
       "stock": 88,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Bilato Jaya Unggas di Kec. Bilato, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-30-1.jpg",
       "createdAt": 1796753886860
     },
     {
@@ -2864,7 +2864,7 @@
       "stock": 95,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Bilato Jaya Unggas di Kec. Bilato, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-30-2.jpg",
       "createdAt": 1796537886860
     },
     {
@@ -2877,7 +2877,7 @@
       "stock": 102,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Bilato Jaya Unggas di Kec. Bilato, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-30-3.jpg",
       "createdAt": 1796321886860
     },
     {
@@ -2890,7 +2890,7 @@
       "stock": 99,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Dulalowo Egg House di Kec. Kota Tengah, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-31-1.jpg",
       "createdAt": 1796754486860
     },
     {
@@ -2903,7 +2903,7 @@
       "stock": 106,
       "minOrderQty": 8,
       "description": "Telur Omega-3 Grade Super panen harian langsung dari kandang Dulalowo Egg House di Kec. Kota Tengah, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-31-2.jpg",
       "createdAt": 1796538486860
     },
     {
@@ -2916,7 +2916,7 @@
       "stock": 28,
       "minOrderQty": 10,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Dulalowo Egg House di Kec. Kota Tengah, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-31-3.jpg",
       "createdAt": 1796322486860
     },
     {
@@ -2929,7 +2929,7 @@
       "stock": 25,
       "minOrderQty": 8,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Paguyaman Segar Telur di Kec. Kota Tengah, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-32-1.jpg",
       "createdAt": 1796755086860
     },
     {
@@ -2941,7 +2941,7 @@
       "price": 44900,
       "stock": 32,
       "description": "Telur Puyuh Segar Pilihan panen harian langsung dari kandang Paguyaman Segar Telur di Kec. Kota Tengah, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-32-2.jpg",
       "createdAt": 1796539086860
     },
     {
@@ -2954,7 +2954,7 @@
       "stock": 39,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Paguyaman Segar Telur di Kec. Kota Tengah, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-32-3.jpg",
       "createdAt": 1796323086860
     },
     {
@@ -2966,7 +2966,7 @@
       "price": 28400,
       "stock": 36,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Sipatana Agro Corner di Kec. Sipatana, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-33-1.jpg",
       "createdAt": 1796755686860
     },
     {
@@ -2979,7 +2979,7 @@
       "stock": 43,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Sipatana Agro Corner di Kec. Sipatana, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-33-2.jpg",
       "createdAt": 1796539686860
     },
     {
@@ -2992,7 +2992,7 @@
       "stock": 0,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Sipatana Agro Corner di Kec. Sipatana, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-33-3.jpg",
       "createdAt": 1796323686860
     },
     {
@@ -3005,7 +3005,7 @@
       "stock": 47,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Bulotadaa Farm Hub di Kec. Sipatana, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-34-1.jpg",
       "createdAt": 1796756286860
     },
     {
@@ -3018,7 +3018,7 @@
       "stock": 0,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Bulotadaa Farm Hub di Kec. Sipatana, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-34-2.jpg",
       "createdAt": 1796540286860
     },
     {
@@ -3031,7 +3031,7 @@
       "stock": 61,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Bulotadaa Farm Hub di Kec. Sipatana, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-34-3.jpg",
       "createdAt": 1796324286860
     },
     {
@@ -3044,7 +3044,7 @@
       "stock": 0,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Kota Utara Poultry di Kec. Kota Utara, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-35-1.jpg",
       "createdAt": 1796756886860
     },
     {
@@ -3056,7 +3056,7 @@
       "price": 46300,
       "stock": 65,
       "description": "Telur Ayam Arab Pilihan panen harian langsung dari kandang Kota Utara Poultry di Kec. Kota Utara, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-35-2.jpg",
       "createdAt": 1796540886860
     },
     {
@@ -3068,7 +3068,7 @@
       "price": 36100,
       "stock": 8,
       "description": "Telur Ayam Omega-3 Kuning Pekat panen harian langsung dari kandang Kota Utara Poultry di Kec. Kota Utara, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-35-3.jpg",
       "createdAt": 1796324886860
     },
     {
@@ -3081,7 +3081,7 @@
       "stock": 69,
       "minOrderQty": 10,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Dulomo Telur Mandiri di Kec. Kota Utara, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-36-1.jpg",
       "createdAt": 1796757486860
     },
     {
@@ -3094,7 +3094,7 @@
       "stock": 9,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Dulomo Telur Mandiri di Kec. Kota Utara, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-36-2.jpg",
       "createdAt": 1796541486860
     },
     {
@@ -3107,7 +3107,7 @@
       "stock": 83,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Dulomo Telur Mandiri di Kec. Kota Utara, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-36-3.jpg",
       "createdAt": 1796325486860
     },
     {
@@ -3119,7 +3119,7 @@
       "price": 27200,
       "stock": 4,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Dungingi Fresh Farm di Kec. Dungingi, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-37-1.jpg",
       "createdAt": 1796758086860
     },
     {
@@ -3132,7 +3132,7 @@
       "stock": 87,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Dungingi Fresh Farm di Kec. Dungingi, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-37-2.jpg",
       "createdAt": 1796542086860
     },
     {
@@ -3145,7 +3145,7 @@
       "stock": 94,
       "eggsPerUnit": 450,
       "description": "Telur Puyuh Grosir 1 Peti panen harian langsung dari kandang Dungingi Fresh Farm di Kec. Dungingi, Gorontalo. Kemasan 1 peti berisi 450 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-37-3.jpg",
       "createdAt": 1796326086860
     },
     {
@@ -3158,7 +3158,7 @@
       "stock": 91,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Libuo Unggas Sentosa di Kec. Dungingi, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-38-1.jpg",
       "createdAt": 1796758686860
     },
     {
@@ -3171,7 +3171,7 @@
       "stock": 98,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Libuo Unggas Sentosa di Kec. Dungingi, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-38-2.jpg",
       "createdAt": 1796542686860
     },
     {
@@ -3184,7 +3184,7 @@
       "stock": 105,
       "minOrderQty": 6,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Libuo Unggas Sentosa di Kec. Dungingi, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-38-3.jpg",
       "createdAt": 1796326686860
     },
     {
@@ -3197,7 +3197,7 @@
       "stock": 102,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Kota Barat Egg Supply di Kec. Kota Barat, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-39-1.jpg",
       "createdAt": 1796759286860
     },
     {
@@ -3210,7 +3210,7 @@
       "stock": 24,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Kota Barat Egg Supply di Kec. Kota Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-39-2.jpg",
       "createdAt": 1796543286860
     },
     {
@@ -3223,7 +3223,7 @@
       "stock": 31,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Kota Barat Egg Supply di Kec. Kota Barat, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-39-3.jpg",
       "createdAt": 1796327286860
     },
     {
@@ -3236,7 +3236,7 @@
       "stock": 28,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Dembe Jaya Telur di Kec. Kota Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-40-1.jpg",
       "createdAt": 1796759886860
     },
     {
@@ -3249,7 +3249,7 @@
       "stock": 35,
       "minOrderQty": 8,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Dembe Jaya Telur di Kec. Kota Barat, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-40-2.jpg",
       "createdAt": 1796543886860
     },
     {
@@ -3262,7 +3262,7 @@
       "stock": 42,
       "eggsPerUnit": 150,
       "description": "Telur Asin Grosir 1 Peti panen harian langsung dari kandang Dembe Jaya Telur di Kec. Kota Barat, Gorontalo. Kemasan 1 peti berisi 150 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-40-3.jpg",
       "createdAt": 1796327886860
     },
     {
@@ -3274,7 +3274,7 @@
       "price": 28800,
       "stock": 39,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Limba Raya Egg Mart di Kec. Kota Selatan, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-41-1.jpg",
       "createdAt": 1796760486860
     },
     {
@@ -3287,7 +3287,7 @@
       "stock": 46,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Limba Raya Egg Mart di Kec. Kota Selatan, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-41-2.jpg",
       "createdAt": 1796544486860
     },
     {
@@ -3300,7 +3300,7 @@
       "stock": 53,
       "minOrderQty": 6,
       "description": "Telur Asin Masir Matang panen harian langsung dari kandang Limba Raya Egg Mart di Kec. Kota Selatan, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-41-3.jpg",
       "createdAt": 1796328486860
     },
     {
@@ -3313,7 +3313,7 @@
       "stock": 50,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Biawu Telur Nusantara di Kec. Kota Selatan, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-42-1.jpg",
       "createdAt": 1796761086860
     },
     {
@@ -3326,7 +3326,7 @@
       "stock": 57,
       "eggsPerUnit": 180,
       "description": "Telur Ayam Kampung 1 Peti panen harian langsung dari kandang Biawu Telur Nusantara di Kec. Kota Selatan, Gorontalo. Kemasan 1 peti berisi 180 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-42-2.jpg",
       "createdAt": 1796545086860
     },
     {
@@ -3339,7 +3339,7 @@
       "stock": 64,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Biawu Telur Nusantara di Kec. Kota Selatan, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-42-3.jpg",
       "createdAt": 1796329086860
     },
     {
@@ -3352,7 +3352,7 @@
       "stock": 61,
       "eggsPerUnit": 210,
       "description": "Telur Omega-3 Grosir 1 Peti panen harian langsung dari kandang Heledulaa Agro Egg di Kec. Kota Timur, Gorontalo. Kemasan 1 peti berisi 210 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-43-1.jpg",
       "createdAt": 1796761686860
     },
     {
@@ -3365,7 +3365,7 @@
       "stock": 68,
       "minOrderQty": 8,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Heledulaa Agro Egg di Kec. Kota Timur, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-43-2.jpg",
       "createdAt": 1796545686860
     },
     {
@@ -3377,7 +3377,7 @@
       "price": 49100,
       "stock": 75,
       "description": "Telur Ayam Arab Pilihan panen harian langsung dari kandang Heledulaa Agro Egg di Kec. Kota Timur, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-43-3.jpg",
       "createdAt": 1796329686860
     },
     {
@@ -3390,7 +3390,7 @@
       "stock": 72,
       "minOrderQty": 8,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Moodu Jaya Telur di Kec. Kota Timur, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-44-1.jpg",
       "createdAt": 1796762286860
     },
     {
@@ -3403,7 +3403,7 @@
       "stock": 79,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Moodu Jaya Telur di Kec. Kota Timur, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-44-2.jpg",
       "createdAt": 1796546286860
     },
     {
@@ -3416,7 +3416,7 @@
       "stock": 5,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Kampung 1 Rak panen harian langsung dari kandang Moodu Jaya Telur di Kec. Kota Timur, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-44-3.jpg",
       "createdAt": 1796330286860
     },
     {
@@ -3428,7 +3428,7 @@
       "price": 27600,
       "stock": 83,
       "description": "Telur Ayam Ras Negeri Segar panen harian langsung dari kandang Hulonthalangi Egg Shop di Kec. Hulonthalangi, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-45-1.jpg",
       "createdAt": 1796762886860
     },
     {
@@ -3441,7 +3441,7 @@
       "stock": 6,
       "minOrderQty": 6,
       "description": "Telur Bebek Angon Segar panen harian langsung dari kandang Hulonthalangi Egg Shop di Kec. Hulonthalangi, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-45-2.jpg",
       "createdAt": 1796546886860
     },
     {
@@ -3454,7 +3454,7 @@
       "stock": 97,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Hulonthalangi Egg Shop di Kec. Hulonthalangi, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-45-3.jpg",
       "createdAt": 1796330886860
     },
     {
@@ -3467,7 +3467,7 @@
       "stock": 7,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Dumbo Raya Poultry di Kec. Dumbo Raya, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-46-1.jpg",
       "createdAt": 1796763486860
     },
     {
@@ -3480,7 +3480,7 @@
       "stock": 101,
       "eggsPerUnit": 30,
       "description": "Telur Asin Oven 1 Rak panen harian langsung dari kandang Dumbo Raya Poultry di Kec. Dumbo Raya, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-46-2.jpg",
       "createdAt": 1796547486860
     },
     {
@@ -3493,7 +3493,7 @@
       "stock": 108,
       "minOrderQty": 20,
       "description": "Telur Puyuh Segar Eceran panen harian langsung dari kandang Dumbo Raya Poultry di Kec. Dumbo Raya, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-46-3.jpg",
       "createdAt": 1796331486860
     },
     {
@@ -3506,7 +3506,7 @@
       "stock": 105,
       "eggsPerUnit": 240,
       "description": "Telur Ayam Ras Grosir 1 Peti panen harian langsung dari kandang Kandang Harapan Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-47-1.jpg",
       "createdAt": 1796764086860
     },
     {
@@ -3519,7 +3519,7 @@
       "stock": 27,
       "minOrderQty": 10,
       "description": "Telur Omega-3 Grade Super panen harian langsung dari kandang Kandang Harapan Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-47-2.jpg",
       "createdAt": 1796548086860
     },
     {
@@ -3532,7 +3532,7 @@
       "stock": 34,
       "minOrderQty": 6,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Kandang Harapan Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-47-3.jpg",
       "createdAt": 1796332086860
     },
     {
@@ -3545,7 +3545,7 @@
       "stock": 31,
       "minOrderQty": 10,
       "description": "Telur Ayam Ras Eceran panen harian langsung dari kandang Tunas Unggas Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-48-1.jpg",
       "createdAt": 1796764686860
     },
     {
@@ -3557,7 +3557,7 @@
       "price": 41700,
       "stock": 38,
       "description": "Telur Puyuh Segar Pilihan panen harian langsung dari kandang Tunas Unggas Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_puyuh_1797079396823.jpg",
+      "imageUrl": "/src/assets/images/products/prod-48-2.jpg",
       "createdAt": 1796548686860
     },
     {
@@ -3570,7 +3570,7 @@
       "stock": 45,
       "eggsPerUnit": 30,
       "description": "Telur Bebek Segar 1 Rak panen harian langsung dari kandang Tunas Unggas Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-48-3.jpg",
       "createdAt": 1796332686860
     },
     {
@@ -3583,7 +3583,7 @@
       "stock": 42,
       "minOrderQty": 6,
       "description": "Telur Ayam Kampung Asli panen harian langsung dari kandang Sari Bumi Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-49-1.jpg",
       "createdAt": 1796765286860
     },
     {
@@ -3596,7 +3596,7 @@
       "stock": 49,
       "eggsPerUnit": 24,
       "description": "Telur Omega-3 Premium 1 Rak panen harian langsung dari kandang Sari Bumi Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 24 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-49-2.jpg",
       "createdAt": 1796549286860
     },
     {
@@ -3608,7 +3608,7 @@
       "price": 48400,
       "stock": 56,
       "description": "Telur Ayam Arab Pilihan panen harian langsung dari kandang Sari Bumi Pilohayanga di Desa Pilohayanga, Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_kampung_1797079392221.jpg",
+      "imageUrl": "/src/assets/images/products/prod-49-3.jpg",
       "createdAt": 1796333286860
     },
     {
@@ -3621,7 +3621,7 @@
       "stock": 53,
       "eggsPerUnit": 30,
       "description": "Telur Ayam Ras 1 Rak panen harian langsung dari kandang Kencana Egg Gorontalo di Kec. Telaga, Gorontalo. Kemasan 1 rak berisi 30 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_ayam_ras_1797079391632.jpg",
+      "imageUrl": "/src/assets/images/products/prod-50-1.jpg",
       "createdAt": 1796765886860
     },
     {
@@ -3634,7 +3634,7 @@
       "stock": 60,
       "eggsPerUnit": 240,
       "description": "Telur Bebek Cangkang Biru 1 Peti panen harian langsung dari kandang Kencana Egg Gorontalo di Kec. Telaga, Gorontalo. Kemasan 1 peti berisi 240 butir telur. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_bebek_asin_1797079393798.jpg",
+      "imageUrl": "/src/assets/images/products/prod-50-2.jpg",
       "createdAt": 1796549886860
     },
     {
@@ -3647,7 +3647,7 @@
       "stock": 0,
       "minOrderQty": 10,
       "description": "Telur Omega-3 Grade Super panen harian langsung dari kandang Kencana Egg Gorontalo di Kec. Telaga, Gorontalo. Stok terpantau real-time, disortir bersih, dan dikemas aman.",
-      "imageUrl": "/src/assets/images/egg_omega3_1797079394247.jpg",
+      "imageUrl": "/src/assets/images/products/prod-50-3.jpg",
       "createdAt": 1796333886860
     }
   ],

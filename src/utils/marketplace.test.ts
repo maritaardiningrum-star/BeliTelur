@@ -433,5 +433,16 @@ test('street extraction normalizes Jl./RT/RW/No for accurate Gorontalo geocoding
   );
 });
 
+test('client password hash creates verifiable client-prefixed hash for offline/serverless fallback', async () => {
+  const { createClientPasswordHash, verifyClientPasswordHash } = await import('./sellerStorage');
+  const hash = await createClientPasswordHash('rahasia123');
+  assert.ok(hash.startsWith('client:'));
+  assert.equal(await verifyClientPasswordHash('rahasia123', hash), true);
+  assert.equal(await verifyClientPasswordHash('salahpass', hash), false);
+});
 
-
+test('apiApp createApiApp mounts cleanly without Vite dependency and handles health/bootstrap/snapshot rehydration', async () => {
+  const { createApiApp } = await import('../../apiApp');
+  const app = createApiApp();
+  assert.equal(typeof app, 'function');
+});

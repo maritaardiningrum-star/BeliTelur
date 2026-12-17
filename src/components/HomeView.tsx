@@ -9,6 +9,12 @@ import {
 } from 'lucide-react';
 import { HERO_BANNER_IMAGE } from '../data/seedGorontalo';
 import type { ChatMessage, Product, Review, SellerProfile, Store } from '../types';
+import {
+  getActiveAuthSync,
+  getSavedStoreChats,
+  mergeAndSaveStoreChats,
+  safeJson,
+} from '../utils/sellerStorage';
 import { ResilientImage, StoreBrandEmblem } from './Logo';
 import { ProductCard } from './ProductCard';
 
@@ -46,26 +52,32 @@ export function HomeView({
   const [sendingReply, setSendingReply] = useState(false);
 
   const fetchSellerChats = useCallback(async () => {
-    if (!sellerToken) return;
+    if (!sellerToken || !sellerStore) return;
+    const cached = getSavedStoreChats(sellerStore.id);
+    if (cached.length > 0) {
+      setSellerChats(cached);
+    }
     try {
       const res = await fetch('/api/seller/chats', {
         headers: { Authorization: `Bearer ${sellerToken}` },
       });
       if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data.messages)) {
-        setSellerChats(data.messages);
+      const data = await safeJson<{ messages?: ChatMessage[] }>(res);
+      if (data && Array.isArray(data.messages)) {
+        const merged = mergeAndSaveStoreChats(sellerStore.id, data.messages);
+        setSellerChats(merged);
       }
     } catch {
       // Ignore transient network failures during background poll
     }
-  }, [sellerToken]);
+  }, [sellerToken, sellerStore]);
 
   useEffect(() => {
     if (!sellerToken || !sellerStore) {
       setSellerChats([]);
       return;
     }
+    setSellerChats(getSavedStoreChats(sellerStore.id));
     fetchSellerChats();
     const timer = window.setInterval(fetchSellerChats, 3000);
     return () => window.clearInterval(timer);
@@ -73,20 +85,44 @@ export function HomeView({
 
   const handleSendSellerReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!sellerToken || !replyText.trim() || sendingReply) return;
+    const trimmed = replyText.trim();
+    if (!sellerToken || !sellerStore || !trimmed || sendingReply) return;
     setSendingReply(true);
     try {
-      const res = await fetch('/api/seller/chats/reply', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${sellerToken}`,
-        },
-        body: JSON.stringify({ text: replyText.trim() }),
-      });
-      const data = await res.json();
-      if (res.ok && data.message) {
-        setSellerChats((prev) => [...prev, data.message]);
+      let sent = false;
+      try {
+        const res = await fetch('/api/seller/chats/reply', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sellerToken}`,
+          },
+          body: JSON.stringify({
+            text: trimmed,
+            authSync: getActiveAuthSync(),
+          }),
+        });
+        const data = await safeJson<{ message?: ChatMessage }>(res);
+        if (res.ok && data?.message) {
+          const merged = mergeAndSaveStoreChats(sellerStore.id, [data.message]);
+          setSellerChats(merged);
+          setReplyText('');
+          sent = true;
+        }
+      } catch {
+        // Fallback below
+      }
+
+      if (!sent) {
+        const fallbackMsg: ChatMessage = {
+          id: `chat-${crypto.randomUUID().slice(0, 8)}`,
+          storeId: sellerStore.id,
+          sender: 'seller',
+          text: trimmed,
+          timestamp: Date.now(),
+        };
+        const merged = mergeAndSaveStoreChats(sellerStore.id, [fallbackMsg]);
+        setSellerChats(merged);
         setReplyText('');
       }
     } finally {

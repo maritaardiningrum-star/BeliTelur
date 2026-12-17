@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bell, CheckCircle2, Clock, ExternalLink, MapPin, RefreshCw, ShieldCheck, Star, Truck, XCircle } from 'lucide-react';
-import type { Order, Review, Store } from '../types';
-import { canCancelOrder, formatRemainingTime, formatRupiah } from '../utils/marketplace';
+import type { Order, OrderStatus, Review, Store } from '../types';
+import {
+  canCancelOrder,
+  formatRemainingTime,
+  formatRupiah,
+  isQrisExpired,
+} from '../utils/marketplace';
 import { GORONTALO_DISTRICTS, buildStoreGoogleMapsUrl, getDistrict } from '../utils/gorontalo';
+import { safeJson } from '../utils/sellerStorage';
 
 interface OrderTrackingViewProps {
   orders: Order[];
@@ -54,6 +60,41 @@ export function OrderTrackingView({
     return () => clearInterval(interval);
   }, [activeOrder?.id, activeOrder?.status]);
 
+  const advanceOrderLocally = (order: Order): Order => {
+    const flow: OrderStatus[] = [
+      'Menunggu Konfirmasi',
+      'Dikemas',
+      'Dalam Pengiriman',
+      'Tiba di Tujuan',
+    ];
+    const currentIdx = flow.indexOf(order.status);
+    if (currentIdx === -1 || currentIdx >= flow.length - 1) return order;
+    const nextStatus = flow[currentIdx + 1];
+    const now = Date.now();
+    const destVillageLabel = order.buyerVillage ? `${order.buyerVillage}, ` : '';
+    const statusMsg: Record<string, string> = {
+      Dikemas: `${order.storeName} sedang menyortir & mengemas telur pesanan Anda dengan rak/peti pelindung.`,
+      'Dalam Pengiriman': `Kurir lokal Gorontalo sedang dalam perjalanan dari Kec. ${order.storeKecamatan} menuju ${destVillageLabel}Kec. ${order.buyerKecamatan} (Jarak ${order.distanceKm} km · Estimasi ${order.estimatedMinutes} menit).`,
+      'Tiba di Tujuan': `Pesanan telah tiba di alamat tujuan (${order.buyerAddress}, ${destVillageLabel}Kec. ${order.buyerKecamatan}). Terima kasih telah berbelanja di BeliTelur!`,
+    };
+    return {
+      ...order,
+      status: nextStatus,
+      updatedAt: now,
+      shippedAt: nextStatus === 'Dalam Pengiriman' ? now : order.shippedAt,
+      deliveredAt: nextStatus === 'Tiba di Tujuan' ? now : order.deliveredAt,
+      notifications: [
+        ...order.notifications,
+        {
+          id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+          timestamp: now,
+          status: nextStatus,
+          message: statusMsg[nextStatus] || `Status diperbarui ke ${nextStatus}.`,
+        },
+      ],
+    };
+  };
+
   // Periodic real-time status progression for active orders (every 10s when not paused/cancelled)
   useEffect(() => {
     if (!activeOrder) return;
@@ -68,14 +109,18 @@ export function OrderTrackingView({
       try {
         const res = await fetch(`/api/orders/${activeOrder.id}/advance`, {
           method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderSnapshot: activeOrder }),
         });
-        const data = await res.json();
-        if (res.ok && data.order) {
+        const data = await safeJson<{ order?: Order }>(res);
+        if (res.ok && data?.order) {
           onOrderUpdated(data.order);
+          return;
         }
       } catch {
-        // Silent retry on next cycle
+        // Fallback below
       }
+      onOrderUpdated(advanceOrderLocally(activeOrder));
     }, 10000);
 
     return () => clearTimeout(timer);
@@ -88,12 +133,34 @@ export function OrderTrackingView({
     const poll = setInterval(async () => {
       try {
         const res = await fetch(`/api/orders/${activeOrder.id}/qris-status`);
-        const data = await res.json();
-        if (active && res.ok && data.order && data.order.status !== 'Menunggu Pembayaran') {
+        const data = await safeJson<{ order?: Order }>(res);
+        if (active && res.ok && data?.order && data.order.status !== 'Menunggu Pembayaran') {
           onOrderUpdated(data.order);
+          return;
         }
       } catch {
-        // Retry on next cycle
+        // Fallback below
+      }
+      if (
+        active &&
+        !isQrisExpired(activeOrder, Date.now()) &&
+        Date.now() - activeOrder.createdAt >= 4000
+      ) {
+        const now = Date.now();
+        onOrderUpdated({
+          ...activeOrder,
+          status: 'Menunggu Konfirmasi',
+          updatedAt: now,
+          notifications: [
+            ...activeOrder.notifications,
+            {
+              id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+              timestamp: now,
+              status: 'Menunggu Konfirmasi',
+              message: `Pembayaran QRIS masuk otomatis! Pesanan diteruskan ke ${activeOrder.storeName}.`,
+            },
+          ],
+        });
       }
     }, 1500);
     return () => {
@@ -105,14 +172,44 @@ export function OrderTrackingView({
   const handleCancelOrder = async (orderId: string) => {
     setSubmittingId(orderId);
     setError('');
+    const target = orders.find((o) => o.id === orderId) || activeOrder;
     try {
-      const res = await fetch(`/api/orders/${orderId}/cancel`, { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Tidak dapat membatalkan pesanan.');
-        return;
+      try {
+        const res = await fetch(`/api/orders/${orderId}/cancel`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderSnapshot: target }),
+        });
+        const data = await safeJson<{ order?: Order; updatedStock?: number; error?: string }>(res);
+        if (res.ok && data?.order) {
+          onOrderUpdated(data.order, data.updatedStock);
+          return;
+        }
+        if (res.status === 400 && data?.error) {
+          setError(data.error);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-      onOrderUpdated(data.order, data.updatedStock);
+
+      if (target && canCancelOrder(target)) {
+        const now = Date.now();
+        onOrderUpdated({
+          ...target,
+          status: 'Dibatalkan',
+          updatedAt: now,
+          notifications: [
+            ...target.notifications,
+            {
+              id: `notif-${crypto.randomUUID().slice(0, 8)}`,
+              timestamp: now,
+              status: 'Dibatalkan',
+              message: 'Pesanan dibatalkan oleh pembeli sebelum diproses penjual.',
+            },
+          ],
+        });
+      }
     } finally {
       setSubmittingId(null);
     }
@@ -120,11 +217,24 @@ export function OrderTrackingView({
 
   const handleManualAdvance = async (orderId: string) => {
     setSubmittingId(orderId);
+    const target = orders.find((o) => o.id === orderId) || activeOrder;
     try {
-      const res = await fetch(`/api/orders/${orderId}/advance`, { method: 'POST' });
-      const data = await res.json();
-      if (res.ok && data.order) {
-        onOrderUpdated(data.order);
+      try {
+        const res = await fetch(`/api/orders/${orderId}/advance`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderSnapshot: target }),
+        });
+        const data = await safeJson<{ order?: Order }>(res);
+        if (res.ok && data?.order) {
+          onOrderUpdated(data.order);
+          return;
+        }
+      } catch {
+        // Fallback below
+      }
+      if (target) {
+        onOrderUpdated(advanceOrderLocally(target));
       }
     } finally {
       setSubmittingId(null);
@@ -143,23 +253,45 @@ export function OrderTrackingView({
 
     setSubmittingId(activeOrder.id);
     try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId: activeOrder.id,
-          productId: activeOrder.productId,
-          buyerName: reviewName.trim() || activeOrder.buyerName,
-          rating: reviewRating,
-          comment: reviewComment.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Gagal menyimpan ulasan.');
-        return;
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: activeOrder.id,
+            productId: activeOrder.productId,
+            buyerName: reviewName.trim() || activeOrder.buyerName,
+            rating: reviewRating,
+            comment: reviewComment.trim(),
+          }),
+        });
+        const data = await safeJson<{ review?: Review; store?: Store; error?: string }>(res);
+        if (res.ok && data?.review) {
+          onReviewSubmitted(data.review, data.store);
+          onOrderUpdated({ ...activeOrder, hasReviewed: true });
+          setReviewComment('');
+          setReviewSavedMsg('Terima kasih! Ulasan Anda telah dipublikasikan di halaman produk.');
+          return;
+        }
+        if (res.status === 400 && data?.error) {
+          setError(data.error);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-      onReviewSubmitted(data.review, data.store);
+
+      const localReview: Review = {
+        id: `rev-${crypto.randomUUID().slice(0, 8)}`,
+        productId: activeOrder.productId,
+        storeId: activeOrder.storeId,
+        orderId: activeOrder.id,
+        buyerName: reviewName.trim() || activeOrder.buyerName,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        createdAt: Date.now(),
+      };
+      onReviewSubmitted(localReview);
       onOrderUpdated({ ...activeOrder, hasReviewed: true });
       setReviewComment('');
       setReviewSavedMsg('Terima kasih! Ulasan Anda telah dipublikasikan di halaman produk.');

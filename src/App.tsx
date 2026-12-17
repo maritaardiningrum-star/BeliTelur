@@ -16,13 +16,74 @@ import {
   clearSavedAccountToken,
   deleteCustomProductSnapshot,
   getSavedAccounts,
+  getSavedBuyerOrders,
   getSavedCustomProducts,
+  safeJson,
   saveAccountSnapshot,
+  saveBuyerOrderSnapshot,
+  saveBuyerOrdersList,
   saveCustomProductSnapshot,
   updateSavedStoreSnapshot,
 } from './utils/sellerStorage';
 
 const LS_ORDER_IDS_KEY = 'belitelur_buyer_order_ids';
+
+function mergeWithLocalCatalog(
+  baseStores: Store[],
+  baseProducts: Product[],
+  savedAccounts: ReturnType<typeof getSavedAccounts>,
+  savedCustomProducts: Product[]
+): { stores: Store[]; products: Product[] } {
+  const storeMap = new Map<string, Store>();
+  for (const s of baseStores) storeMap.set(s.id, s);
+  for (const acc of savedAccounts) {
+    if (acc?.store?.id) {
+      storeMap.set(acc.store.id, acc.store);
+    }
+  }
+
+  const productMap = new Map<string, Product>();
+  for (const p of baseProducts) productMap.set(p.id, p);
+  for (const p of savedCustomProducts) {
+    if (p?.id) {
+      productMap.set(p.id, p);
+    }
+  }
+
+  const customStoreIds = new Set(savedAccounts.map((a) => a.store?.id).filter(Boolean));
+  const customProductIds = new Set(savedCustomProducts.map((p) => p.id));
+
+  const mergedStores = Array.from(storeMap.values()).sort((a, b) => {
+    const aCustom = customStoreIds.has(a.id) ? 1 : 0;
+    const bCustom = customStoreIds.has(b.id) ? 1 : 0;
+    if (aCustom !== bCustom) return bCustom - aCustom;
+    return 0;
+  });
+
+  const mergedProducts = Array.from(productMap.values()).sort((a, b) => {
+    const aCustom = customProductIds.has(a.id) ? 1 : 0;
+    const bCustom = customProductIds.has(b.id) ? 1 : 0;
+    if (aCustom !== bCustom) return bCustom - aCustom;
+    return 0;
+  });
+
+  return { stores: mergedStores, products: mergedProducts };
+}
+
+function mergeOrders(localOrders: Order[], serverOrders: Order[]): Order[] {
+  const map = new Map<string, Order>();
+  for (const o of localOrders) {
+    if (o?.id) map.set(o.id, o);
+  }
+  for (const o of serverOrders) {
+    if (!o?.id) continue;
+    const prev = map.get(o.id);
+    if (!prev || (o.updatedAt || 0) >= (prev.updatedAt || 0)) {
+      map.set(o.id, o);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('beranda');
@@ -31,16 +92,27 @@ export default function App() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Guest buyer orders persisted via localStorage IDs + backend
-  const [buyerOrders, setBuyerOrders] = useState<Order[]>([]);
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  // Guest buyer orders persisted via localStorage + backend
+  const [buyerOrders, setBuyerOrders] = useState<Order[]>(() => getSavedBuyerOrders());
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(() => {
+    const saved = getSavedBuyerOrders();
+    return saved[0]?.id || null;
+  });
 
   // Seller auth session
   const [sellerToken, setSellerToken] = useState<string | null>(() =>
     localStorage.getItem(LS_SELLER_TOKEN_KEY)
   );
-  const [seller, setSeller] = useState<SellerProfile | null>(null);
-  const [sellerStore, setSellerStore] = useState<Store | null>(null);
+  const [seller, setSeller] = useState<SellerProfile | null>(() => {
+    const tok = localStorage.getItem(LS_SELLER_TOKEN_KEY);
+    if (!tok) return null;
+    return getSavedAccounts().find((a) => a.token === tok)?.seller || null;
+  });
+  const [sellerStore, setSellerStore] = useState<Store | null>(() => {
+    const tok = localStorage.getItem(LS_SELLER_TOKEN_KEY);
+    if (!tok) return null;
+    return getSavedAccounts().find((a) => a.token === tok)?.store || null;
+  });
 
   // Interactive overlays & active checkout selection
   const [detailTarget, setDetailTarget] = useState<{ product: Product; store: Store } | null>(null);
@@ -50,12 +122,17 @@ export default function App() {
   // Load initial catalog, rehydrate local registered seller backups, & restore guest buyer orders
   useEffect(() => {
     const load = async () => {
-      let loadedCatalog = false;
-      try {
-        const savedAccounts = getSavedAccounts();
-        const savedCustomProducts = getSavedCustomProducts();
-        const activeToken = localStorage.getItem(LS_SELLER_TOKEN_KEY);
+      const savedAccounts = getSavedAccounts();
+      const savedCustomProducts = getSavedCustomProducts();
+      const savedOrders = getSavedBuyerOrders();
+      const activeToken = localStorage.getItem(LS_SELLER_TOKEN_KEY);
 
+      let fetchedStores: Store[] = [];
+      let fetchedProducts: Product[] = [];
+      let fetchedReviews: Review[] = [];
+      let loadedCatalog = false;
+
+      try {
         if (savedAccounts.length > 0 || savedCustomProducts.length > 0) {
           const syncRes = await fetch('/api/auth/sync-local', {
             method: 'POST',
@@ -67,41 +144,59 @@ export default function App() {
             }),
           });
           if (syncRes.ok) {
-            const syncData = await syncRes.json();
-            if (Array.isArray(syncData.stores)) setStores(syncData.stores);
-            if (Array.isArray(syncData.products)) setProducts(syncData.products);
-            if (Array.isArray(syncData.reviews)) setReviews(syncData.reviews);
-            if (syncData.seller && syncData.store) {
-              setSeller(syncData.seller);
-              setSellerStore(syncData.store);
+            const syncData = await safeJson<{
+              stores?: Store[];
+              products?: Product[];
+              reviews?: Review[];
+              seller?: SellerProfile | null;
+              store?: Store | null;
+            }>(syncRes);
+            if (syncData && Array.isArray(syncData.stores) && syncData.stores.length > 0) {
+              fetchedStores = syncData.stores;
+              fetchedProducts = Array.isArray(syncData.products) ? syncData.products : [];
+              fetchedReviews = Array.isArray(syncData.reviews) ? syncData.reviews : [];
+              if (syncData.seller && syncData.store) {
+                setSeller(syncData.seller);
+                setSellerStore(syncData.store);
+              }
+              loadedCatalog = true;
             }
-            loadedCatalog = Array.isArray(syncData.stores) && syncData.stores.length > 0;
           }
         }
 
         if (!loadedCatalog) {
           const res = await fetch('/api/bootstrap');
           if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.stores)) setStores(data.stores);
-            if (Array.isArray(data.products)) setProducts(data.products);
-            if (Array.isArray(data.reviews)) setReviews(data.reviews);
-            loadedCatalog = Array.isArray(data.stores) && data.stores.length > 0;
+            const data = await safeJson<{
+              stores?: Store[];
+              products?: Product[];
+              reviews?: Review[];
+            }>(res);
+            if (data && Array.isArray(data.stores) && data.stores.length > 0) {
+              fetchedStores = data.stores;
+              fetchedProducts = Array.isArray(data.products) ? data.products : [];
+              fetchedReviews = Array.isArray(data.reviews) ? data.reviews : [];
+              loadedCatalog = true;
+            }
           }
         }
 
         const savedIdsRaw = localStorage.getItem(LS_ORDER_IDS_KEY);
-        if (savedIdsRaw) {
-          const ids = JSON.parse(savedIdsRaw) as string[];
-          if (Array.isArray(ids) && ids.length > 0) {
-            const ordRes = await fetch(`/api/orders?ids=${encodeURIComponent(ids.join(','))}`);
-            if (ordRes.ok) {
-              const ordData = await ordRes.json();
-              if (Array.isArray(ordData.orders)) {
-                setBuyerOrders(ordData.orders);
-                if (ordData.orders.length > 0) {
-                  setSelectedOrderId(ordData.orders[0].id);
-                }
+        const savedIds = savedIdsRaw ? (JSON.parse(savedIdsRaw) as string[]) : [];
+        const allIds = Array.from(
+          new Set([...(Array.isArray(savedIds) ? savedIds : []), ...savedOrders.map((o) => o.id)])
+        );
+
+        if (allIds.length > 0) {
+          const ordRes = await fetch(`/api/orders?ids=${encodeURIComponent(allIds.join(','))}`);
+          if (ordRes.ok) {
+            const ordData = await safeJson<{ orders?: Order[] }>(ordRes);
+            if (ordData && Array.isArray(ordData.orders)) {
+              const merged = mergeOrders(savedOrders, ordData.orders);
+              setBuyerOrders(merged);
+              saveBuyerOrdersList(merged);
+              if (merged.length > 0) {
+                setSelectedOrderId((prev) => prev || merged[0].id);
               }
             }
           }
@@ -111,9 +206,26 @@ export default function App() {
       } finally {
         if (!loadedCatalog) {
           const fallbackSeed = generateSeedData();
-          setStores(fallbackSeed.stores);
-          setProducts(fallbackSeed.products);
-          setReviews(fallbackSeed.reviews);
+          fetchedStores = fallbackSeed.stores;
+          fetchedProducts = fallbackSeed.products;
+          fetchedReviews = fallbackSeed.reviews;
+        }
+        const mergedCatalog = mergeWithLocalCatalog(
+          fetchedStores,
+          fetchedProducts,
+          savedAccounts,
+          savedCustomProducts
+        );
+        setStores(mergedCatalog.stores);
+        setProducts(mergedCatalog.products);
+        setReviews(fetchedReviews);
+
+        if (activeToken) {
+          const localMatch = savedAccounts.find((a) => a.token === activeToken);
+          if (localMatch) {
+            setSeller((prev) => prev || localMatch.seller);
+            setSellerStore((prev) => prev || localMatch.store);
+          }
         }
         setLoading(false);
       }
@@ -121,19 +233,34 @@ export default function App() {
     load();
   }, []);
 
-  // Restore seller session if token exists after bootstrap/sync completes
+  // Restore seller session if token exists after bootstrap/sync completes (never wipe saved local accounts on cold-lambda 401)
   useEffect(() => {
     if (loading || !sellerToken) return;
     fetch('/api/auth/me', {
       headers: { Authorization: `Bearer ${sellerToken}` },
     })
       .then(async (res) => {
-        if (res.ok) return res.json();
+        if (res.ok) return safeJson<{ seller?: SellerProfile; store?: Store }>(res);
         if (res.status === 401) {
-          localStorage.removeItem(LS_SELLER_TOKEN_KEY);
-          setSellerToken(null);
-          setSeller(null);
-          setSellerStore(null);
+          const localMatch = getSavedAccounts().find((a) => a.token === sellerToken);
+          if (localMatch) {
+            setSeller(localMatch.seller);
+            setSellerStore(localMatch.store);
+            fetch('/api/auth/sync-local', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                accounts: [localMatch],
+                customProducts: getSavedCustomProducts(),
+                activeToken: sellerToken,
+              }),
+            }).catch(() => {});
+          } else {
+            localStorage.removeItem(LS_SELLER_TOKEN_KEY);
+            setSellerToken(null);
+            setSeller(null);
+            setSellerStore(null);
+          }
         }
         return null;
       })
@@ -157,11 +284,9 @@ export default function App() {
     setProducts((prev) =>
       prev.map((p) => (p.id === order.productId ? { ...p, stock: updatedStock } : p))
     );
-    setBuyerOrders((prev) => {
-      const next = [order, ...prev.filter((o) => o.id !== order.id)];
-      localStorage.setItem(LS_ORDER_IDS_KEY, JSON.stringify(next.map((o) => o.id)));
-      return next;
-    });
+    const nextOrders = saveBuyerOrderSnapshot(order);
+    setBuyerOrders(nextOrders);
+    localStorage.setItem(LS_ORDER_IDS_KEY, JSON.stringify(nextOrders.map((o) => o.id)));
     setSelectedOrderId(order.id);
   };
 
@@ -171,9 +296,13 @@ export default function App() {
         prev.map((p) => (p.id === updatedOrder.productId ? { ...p, stock: updatedStock } : p))
       );
     }
-    setBuyerOrders((prev) =>
-      prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
-    );
+    setBuyerOrders((prev) => {
+      const next = prev.some((o) => o.id === updatedOrder.id)
+        ? prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
+        : [updatedOrder, ...prev];
+      saveBuyerOrdersList(next);
+      return next;
+    });
   };
 
   const handleReviewSubmitted = (review: Review, updatedStore?: Store) => {
@@ -187,10 +316,11 @@ export default function App() {
     token: string,
     loggedSeller: SellerProfile,
     store: Store,
-    passwordHash?: string
+    passwordHash?: string,
+    clientVerifier?: string
   ) => {
     localStorage.setItem(LS_SELLER_TOKEN_KEY, token);
-    saveAccountSnapshot({ seller: loggedSeller, store, passwordHash, token });
+    saveAccountSnapshot({ seller: loggedSeller, store, passwordHash, clientVerifier, token });
     setSellerToken(token);
     setSeller(loggedSeller);
     setSellerStore(store);

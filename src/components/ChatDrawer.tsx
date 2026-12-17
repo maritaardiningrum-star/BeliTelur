@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Bot, Send, X } from 'lucide-react';
 import type { ChatMessage, Product, Store } from '../types';
-import type { BotTopic } from '../utils/marketplace';
+import { type BotTopic, getChatbotReply } from '../utils/marketplace';
+import {
+  getSavedStoreChats,
+  mergeAndSaveStoreChats,
+  safeJson,
+} from '../utils/sellerStorage';
 import { StoreBrandEmblem } from './Logo';
 
 interface ChatDrawerProps {
@@ -18,21 +23,24 @@ const BOT_QUICK_OPTIONS: { topic: BotTopic; label: string; prompt: string }[] = 
 ];
 
 export function ChatDrawer({ store, product, onClose }: ChatDrawerProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => getSavedStoreChats(store.id));
   const [inputText, setInputText] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => getSavedStoreChats(store.id).length === 0);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const cached = getSavedStoreChats(store.id);
+    setMessages(cached);
+    setLoading(cached.length === 0);
 
     const loadChats = () => {
       fetch(`/api/chats/${store.id}`)
-        .then((res) => res.json())
+        .then((res) => (res.ok ? safeJson<{ messages?: ChatMessage[] }>(res) : null))
         .then((data) => {
-          if (active && Array.isArray(data.messages)) {
-            setMessages(data.messages);
+          if (active && data && Array.isArray(data.messages)) {
+            const merged = mergeAndSaveStoreChats(store.id, data.messages);
+            setMessages(merged);
           }
         })
         .catch(() => {})
@@ -51,31 +59,58 @@ export function ChatDrawer({ store, product, onClose }: ChatDrawerProps) {
   }, [store.id]);
 
   const sendMessage = async (text: string, botTopic?: BotTopic) => {
-    if (!text.trim() || sending) return;
+    const trimmed = text.trim();
+    if (!trimmed || sending) return;
     setSending(true);
     try {
-      const res = await fetch(`/api/chats/${store.id}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: text.trim(),
-          botTopic,
-          productId: product?.id,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.messages)) {
-        setMessages((prev) => {
-          const seen = new Set(prev.map((m) => m.id));
-          const merged = [...prev];
-          for (const msg of data.messages as ChatMessage[]) {
-            if (!seen.has(msg.id)) {
-              seen.add(msg.id);
-              merged.push(msg);
-            }
-          }
-          return merged;
+      let appended = false;
+      try {
+        const res = await fetch(`/api/chats/${store.id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: trimmed,
+            botTopic,
+            productId: product?.id,
+            storeSnapshot: store,
+            productSnapshot: product,
+          }),
         });
+        const data = await safeJson<{ messages?: ChatMessage[] }>(res);
+        if (res.ok && data && Array.isArray(data.messages)) {
+          const merged = mergeAndSaveStoreChats(store.id, data.messages);
+          setMessages(merged);
+          if (!botTopic) setInputText('');
+          appended = true;
+        }
+      } catch {
+        // Fallback below
+      }
+
+      if (!appended) {
+        const now = Date.now();
+        const fallbackMsgs: ChatMessage[] = [
+          {
+            id: `chat-${crypto.randomUUID().slice(0, 8)}`,
+            storeId: store.id,
+            sender: 'buyer',
+            text: trimmed,
+            buyerName: 'Pembeli Gorontalo',
+            productName: product?.name,
+            timestamp: now,
+          },
+        ];
+        if (botTopic) {
+          fallbackMsgs.push({
+            id: `chat-${crypto.randomUUID().slice(0, 8)}`,
+            storeId: store.id,
+            sender: 'bot',
+            text: getChatbotReply(botTopic, store, product),
+            timestamp: now + 200,
+          });
+        }
+        const merged = mergeAndSaveStoreChats(store.id, fallbackMsgs);
+        setMessages(merged);
         if (!botTopic) setInputText('');
       }
     } finally {

@@ -1,8 +1,22 @@
 import { useState } from 'react';
 import { Lock, Mail, Upload } from 'lucide-react';
+import {
+  buildMerchantQrisSvgDataUrl,
+  buildRealPhotoLogoStyle,
+} from '../data/seedGorontalo';
 import type { PaymentSupport, SellerProfile, Store } from '../types';
-import { GORONTALO_DISTRICT_NAMES, validateGorontaloAddress } from '../utils/gorontalo';
-import { getSavedAccounts, getSavedCustomProducts } from '../utils/sellerStorage';
+import {
+  GORONTALO_DISTRICT_NAMES,
+  getStoreCoordinates,
+  validateGorontaloAddress,
+} from '../utils/gorontalo';
+import {
+  createClientPasswordHash,
+  getSavedAccounts,
+  getSavedCustomProducts,
+  safeJson,
+  verifyClientPasswordHash,
+} from '../utils/sellerStorage';
 
 interface SellerAuthViewProps {
   mode: 'masuk' | 'daftar';
@@ -11,7 +25,8 @@ interface SellerAuthViewProps {
     token: string,
     seller: SellerProfile,
     store: Store,
-    passwordHash?: string
+    passwordHash?: string,
+    clientVerifier?: string
   ) => void;
 }
 
@@ -61,28 +76,93 @@ export function SellerAuthView({
     setLoading(true);
     try {
       const savedCustomProducts = getSavedCustomProducts();
-      const localAccounts = getSavedAccounts().map((acc) => ({
+      const savedAccounts = getSavedAccounts();
+      const localAccounts = savedAccounts.map((acc) => ({
         ...acc,
         products: savedCustomProducts.filter((p) => p.storeId === acc.store.id),
       }));
+      const normalizedEmail = loginEmail.trim().toLowerCase();
 
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: loginEmail,
-          password: loginPassword,
-          localAccounts,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Gagal masuk ke akun penjual.');
-        return;
+      let handled = false;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: loginEmail,
+            password: loginPassword,
+            localAccounts,
+          }),
+        });
+        const data = await safeJson<{
+          token?: string;
+          seller?: SellerProfile;
+          store?: Store;
+          passwordHash?: string;
+          error?: string;
+        }>(res);
+        if (res.ok && data?.token && data?.seller && data?.store) {
+          const clientVerifier = await createClientPasswordHash(loginPassword);
+          onAuthSuccess(data.token, data.seller, data.store, data.passwordHash, clientVerifier);
+          handled = true;
+          return;
+        }
+        if (res.status >= 400 && res.status < 500 && data?.error) {
+          // Still check local verifier in case server hash differed or account is client-only
+          const localMatch = savedAccounts.find(
+            (a) => a.seller.email.toLowerCase() === normalizedEmail
+          );
+          if (
+            localMatch &&
+            (await verifyClientPasswordHash(
+              loginPassword,
+              localMatch.clientVerifier || localMatch.passwordHash
+            ))
+          ) {
+            const fallbackToken =
+              localMatch.token || `tok-${crypto.randomUUID().replace(/-/g, '')}`;
+            onAuthSuccess(
+              fallbackToken,
+              localMatch.seller,
+              localMatch.store,
+              localMatch.passwordHash,
+              localMatch.clientVerifier
+            );
+            handled = true;
+            return;
+          }
+          setError(data.error);
+          handled = true;
+          return;
+        }
+      } catch {
+        // Fallback to local verification below
       }
-      onAuthSuccess(data.token, data.seller, data.store, data.passwordHash);
-    } catch {
-      setError('Gagal terhubung ke server.');
+
+      if (!handled) {
+        const localMatch = savedAccounts.find(
+          (a) => a.seller.email.toLowerCase() === normalizedEmail
+        );
+        if (
+          localMatch &&
+          (await verifyClientPasswordHash(
+            loginPassword,
+            localMatch.clientVerifier || localMatch.passwordHash
+          ))
+        ) {
+          const fallbackToken =
+            localMatch.token || `tok-${crypto.randomUUID().replace(/-/g, '')}`;
+          onAuthSuccess(
+            fallbackToken,
+            localMatch.seller,
+            localMatch.store,
+            localMatch.passwordHash,
+            localMatch.clientVerifier
+          );
+          return;
+        }
+        setError('Email atau password tidak sesuai.');
+      }
     } finally {
       setLoading(false);
     }
@@ -91,6 +171,14 @@ export function SellerAuthView({
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!fullName.trim() || !email.trim() || !password || !storeName.trim() || !phone.trim() || !streetAddress.trim() || !kecamatan.trim()) {
+      setError('Mohon lengkapi semua kolom wajib akun dan toko.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password minimal 6 karakter.');
+      return;
+    }
     if (password !== confirmPassword) {
       setError('Password dan ulangi password tidak sama.');
       return;
@@ -110,35 +198,96 @@ export function SellerAuthView({
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const savedAccounts = getSavedAccounts();
+    if (savedAccounts.some((a) => a.seller.email.toLowerCase() === normalizedEmail)) {
+      setError('Email sudah terdaftar. Silakan masuk menggunakan email tersebut.');
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName,
-          email,
-          password,
-          confirmPassword,
-          storeName,
-          phone,
-          altPhone,
-          streetAddress,
-          houseNumber,
-          kecamatan,
-          description,
-          paymentSupport,
-          qrisImage,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Gagal mendaftarkan toko penjual.');
-        return;
+      const clientVerifier = await createClientPasswordHash(password);
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName,
+            email,
+            password,
+            confirmPassword,
+            storeName,
+            phone,
+            altPhone,
+            streetAddress,
+            houseNumber,
+            kecamatan,
+            description,
+            paymentSupport,
+            qrisImage,
+          }),
+        });
+        const data = await safeJson<{
+          token?: string;
+          seller?: SellerProfile;
+          store?: Store;
+          passwordHash?: string;
+          error?: string;
+        }>(res);
+        if (res.ok && data?.token && data?.seller && data?.store) {
+          onAuthSuccess(data.token, data.seller, data.store, data.passwordHash, clientVerifier);
+          return;
+        }
+        if (res.status >= 400 && res.status < 500 && data?.error) {
+          setError(data.error);
+          return;
+        }
+      } catch {
+        // Fallback to local durable registration if serverless API is temporarily unavailable
       }
-      onAuthSuccess(data.token, data.seller, data.store, data.passwordHash);
-    } catch {
-      setError('Gagal terhubung ke server.');
+
+      const sellerId = `seller-${crypto.randomUUID().slice(0, 8)}`;
+      const storeId = `store-${crypto.randomUUID().slice(0, 8)}`;
+      const now = Date.now();
+      const coords = getStoreCoordinates({
+        id: storeId,
+        name: storeName.trim(),
+        kecamatan: storeAddrCheck.normalizedKecamatan,
+      });
+
+      const localStore: Store = {
+        id: storeId,
+        sellerId,
+        name: storeName.trim(),
+        phone: phone.trim(),
+        altPhone: altPhone.trim() || undefined,
+        streetAddress: streetAddress.trim(),
+        houseNumber: houseNumber.trim() || undefined,
+        kecamatan: storeAddrCheck.normalizedKecamatan,
+        description: description.trim() || undefined,
+        paymentSupport: paymentSupport || 'COD',
+        qrisImage:
+          qrisImage ||
+          (paymentSupport !== 'COD'
+            ? buildMerchantQrisSvgDataUrl(storeName.trim(), 'ID1026099999')
+            : undefined),
+        brandStyle: buildRealPhotoLogoStyle(storeName.trim(), savedAccounts.length + 50),
+        lat: coords.lat,
+        lng: coords.lng,
+        rating: 5.0,
+        reviewCount: 0,
+        createdAt: now,
+      };
+      const localSeller: SellerProfile = {
+        id: sellerId,
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        storeId,
+      };
+      const localToken = `tok-${crypto.randomUUID().replace(/-/g, '')}`;
+      onAuthSuccess(localToken, localSeller, localStore, clientVerifier, clientVerifier);
     } finally {
       setLoading(false);
     }
